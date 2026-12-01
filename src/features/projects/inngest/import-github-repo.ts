@@ -3,7 +3,7 @@ import { Octokit } from "octokit";
 import { isBinaryFile } from "isbinaryfile";
 import { NonRetriableError } from "inngest";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 import { inngest } from "@/inngest/client";
 
 import { api } from "../../../../convex/_generated/api";
@@ -20,13 +20,13 @@ export const importGithubRepo = inngest.createFunction(
   {
     id: "import-github-repo",
     onFailure: async ({ event, step }) => {
-      const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+      const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
       if (!internalKey) return;
 
       const { projectId } = event.data.event.data as ImportGithubRepoEvent;
 
       await step.run("set-failed-status", async () => {
-        await convex.mutation(api.system.updateImportStatus, {
+        await getConvex().mutation(api.system.updateImportStatus, {
           internalKey,
           projectId,
           status: "failed",
@@ -39,16 +39,16 @@ export const importGithubRepo = inngest.createFunction(
     const { owner, repo, projectId, githubToken } =
       event.data as ImportGithubRepoEvent;
 
-    const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+    const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
     if (!internalKey) {
-      throw new NonRetriableError("POLARIS_CONVEX_INTERNAL_KEY is not configured");
+      throw new NonRetriableError("ASTER_CONVEX_INTERNAL_KEY is not configured");
     };
 
     const octokit = new Octokit({ auth: githubToken });
 
     // Cleanup any existing files in the project
     await step.run("cleanup-project", async () => {
-      await convex.mutation(api.system.cleanup, { 
+      await getConvex().mutation(api.system.cleanup, { 
         internalKey,
         projectId
       });
@@ -104,7 +104,7 @@ export const importGithubRepo = inngest.createFunction(
         const parentPath = pathParts.join("/");
         const parentId = parentPath ? map[parentPath] : undefined;
 
-        const folderId = await convex.mutation(api.system.createFolder, {
+        const folderId = await getConvex().mutation(api.system.createFolder, {
           internalKey,
           projectId,
           name,
@@ -144,7 +144,7 @@ export const importGithubRepo = inngest.createFunction(
           const parentId = parentPath ? folderIdMap[parentPath] : undefined;
 
           if (isBinary) {
-            const uploadUrl = await convex.mutation(
+            const uploadUrl = await getConvex().mutation(
               api.system.generateUploadUrl,
               { internalKey }
             );
@@ -156,7 +156,7 @@ export const importGithubRepo = inngest.createFunction(
               })
               .json<{ storageId: Id<"_storage"> }>();
 
-            await convex.mutation(api.system.createBinaryFile, {
+            await getConvex().mutation(api.system.createBinaryFile, {
               internalKey,
               projectId,
               name,
@@ -166,7 +166,7 @@ export const importGithubRepo = inngest.createFunction(
           } else {
             const content = buffer.toString("utf-8");
 
-            await convex.mutation(api.system.createFile, {
+            await getConvex().mutation(api.system.createFile, {
               internalKey,
               projectId,
               name,
@@ -181,7 +181,7 @@ export const importGithubRepo = inngest.createFunction(
     });
 
     await step.run("set-completed-status", async () => {
-      await convex.mutation(api.system.updateImportStatus, {
+      await getConvex().mutation(api.system.updateImportStatus, {
         internalKey,
         projectId,
         status: "completed",

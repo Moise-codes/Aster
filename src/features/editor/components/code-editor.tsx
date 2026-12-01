@@ -5,6 +5,7 @@ import { indentWithTab } from "@codemirror/commands";
 import { indentationMarkers } from "@replit/codemirror-indentation-markers";
 
 import { minimap } from "../extensions/minimap";
+import { useWorkspaceStore } from "../store/use-workspace-store";
 import { customTheme } from "../extensions/theme";
 import { getLanguageExtension } from "../extensions/language-extension";
 import { customSetup } from "../extensions/custom-setup";
@@ -25,6 +26,7 @@ export const CodeEditor = ({
 }: Props) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const setCursor = useWorkspaceStore((state) => state.setCursor);
 
   const languageExtension = useMemo(() => {
     return getLanguageExtension(fileName)
@@ -51,6 +53,15 @@ export const CodeEditor = ({
           if (update.docChanged) {
             onChange(update.state.doc.toString());
           }
+
+          if (update.selectionSet || update.docChanged) {
+            const head = update.state.selection.main.head;
+            const line = update.state.doc.lineAt(head);
+            setCursor({
+              line: line.number,
+              column: head - line.from + 1,
+            });
+          }
         })
       ],
     });
@@ -61,9 +72,9 @@ export const CodeEditor = ({
       view.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initialValue is only used for initial document
-  }, [languageExtension]);
+  }, [languageExtension, fileName]);
 
   return (
-    <div ref={editorRef} className="size-full pl-4 bg-background" />
+    <div ref={editorRef} className="size-full bg-[#0b0d0c]" />
   );
 };

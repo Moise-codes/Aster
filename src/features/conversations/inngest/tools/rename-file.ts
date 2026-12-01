@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createTool } from "@inngest/agent-kit";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -34,7 +34,7 @@ export const createRenameFileTool = ({
       const { fileId, newName } = parsed.data;
 
       // Validate file exists before running the step
-      const file = await convex.query(api.system.getFileById, {
+      const file = await getConvex().query(api.system.getFileById, {
         internalKey,
         fileId: fileId as Id<"files">,
       });
@@ -45,7 +45,7 @@ export const createRenameFileTool = ({
 
       try {
         return await toolStep?.run("rename-file", async () => {
-          await convex.mutation(api.system.renameFile, {
+          await getConvex().mutation(api.system.renameFile, {
             internalKey,
             fileId: fileId as Id<"files">,
             newName,

@@ -2,6 +2,12 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  poweredByHeader: false,
+  outputFileTracingRoot: process.cwd(),
+  turbopack: {
+    root: process.cwd(),
+  },
   async headers() {
     return [
       {
@@ -25,7 +31,7 @@ export default withSentryConfig(nextConfig, {
 
   org: "john-doe-fb",
 
-  project: "polaris",
+  project: "aster",
 
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,

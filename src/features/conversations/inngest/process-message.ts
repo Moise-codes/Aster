@@ -1,9 +1,9 @@
-import { createAgent, anthropic, createNetwork } from '@inngest/agent-kit';
+import { createAgent, anthropic, createNetwork, gemini } from "@inngest/agent-kit";
 
 import { inngest } from "@/inngest/client";
 import { Id } from "../../../../convex/_generated/dataModel";
 import { NonRetriableError } from "inngest";
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 import { api } from "../../../../convex/_generated/api";
 import { 
   CODING_AGENT_SYSTEM_PROMPT, 
@@ -26,6 +26,46 @@ interface MessageEvent {
   message: string;
 };
 
+const createModel = (purpose: "title" | "coding") => {
+  const anthropicApiKey = process.env.ANTHROPIC_API_KEY;
+  if (anthropicApiKey) {
+    return purpose === "title"
+      ? anthropic({
+          model: "claude-3-5-haiku-20241022",
+          apiKey: anthropicApiKey,
+          defaultParameters: { temperature: 0, max_tokens: 50 },
+        })
+      : anthropic({
+          model: "claude-opus-4-20250514",
+          apiKey: anthropicApiKey,
+          defaultParameters: { temperature: 0.3, max_tokens: 16000 },
+        });
+  }
+
+  const googleApiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  if (googleApiKey) {
+    return purpose === "title"
+      ? gemini({
+          model: "gemini-2.5-flash",
+          apiKey: googleApiKey,
+          defaultParameters: {
+            generationConfig: { temperature: 0, maxOutputTokens: 50 },
+          },
+        })
+      : gemini({
+          model: "gemini-2.5-pro",
+          apiKey: googleApiKey,
+          defaultParameters: {
+            generationConfig: { temperature: 0.3, maxOutputTokens: 16000 },
+          },
+        });
+  }
+
+  throw new NonRetriableError(
+    "Add ANTHROPIC_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY to enable message replies",
+  );
+};
+
 export const processMessage = inngest.createFunction(
   {
     id: "process-message",
@@ -37,12 +77,12 @@ export const processMessage = inngest.createFunction(
     ],
     onFailure: async ({ event, step }) => {
       const { messageId } = event.data.event.data as MessageEvent;
-      const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+      const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
 
       // Update the message with error content
       if (internalKey) {
         await step.run("update-message-on-failure", async () => {
-          await convex.mutation(api.system.updateMessageContent, {
+          await getConvex().mutation(api.system.updateMessageContent, {
             internalKey,
             messageId,
             content:
@@ -63,10 +103,10 @@ export const processMessage = inngest.createFunction(
       message
     } = event.data as MessageEvent;
 
-    const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY; 
+    const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY; 
 
     if (!internalKey) {
-      throw new NonRetriableError("POLARIS_CONVEX_INTERNAL_KEY is not configured");
+      throw new NonRetriableError("ASTER_CONVEX_INTERNAL_KEY is not configured");
     }
 
     // TODO: Check if this is needed
@@ -74,7 +114,7 @@ export const processMessage = inngest.createFunction(
 
     // Get conversation for title generation check
     const conversation = await step.run("get-conversation", async () => {
-      return await convex.query(api.system.getConversationById, {
+      return await getConvex().query(api.system.getConversationById, {
         internalKey,
         conversationId,
       });
@@ -86,7 +126,7 @@ export const processMessage = inngest.createFunction(
 
     // Fetch recent messages for conversation context
     const recentMessages = await step.run("get-recent-messages", async () => {
-      return await convex.query(api.system.getRecentMessages, {
+      return await getConvex().query(api.system.getRecentMessages, {
         internalKey,
         conversationId,
         limit: 10,
@@ -117,10 +157,7 @@ export const processMessage = inngest.createFunction(
        const titleAgent = createAgent({
         name: "title-generator",
         system: TITLE_GENERATOR_SYSTEM_PROMPT,
-        model: anthropic({
-          model: "claude-3-5-haiku-20241022",
-          defaultParameters: { temperature: 0, max_tokens: 50 },
-        }),
+        model: createModel("title"),
        });
 
        const { output } = await titleAgent.run(message, { step });
@@ -140,7 +177,7 @@ export const processMessage = inngest.createFunction(
 
         if (title) {
           await step.run("update-conversation-title", async () => {
-            await convex.mutation(api.system.updateConversationTitle, {
+            await getConvex().mutation(api.system.updateConversationTitle, {
               internalKey,
               conversationId,
               title,
@@ -152,13 +189,10 @@ export const processMessage = inngest.createFunction(
 
     // Create the coding agent with file tools
     const codingAgent = createAgent({
-      name: "polaris",
+      name: "aster",
       description: "An expert AI coding assistant",
       system: systemPrompt,
-       model: anthropic({
-        model: "claude-opus-4-20250514",
-        defaultParameters: { temperature: 0.3, max_tokens: 16000 }
-       }),
+       model: createModel("coding"),
        tools: [
         createListFilesTool({ internalKey, projectId }),
         createReadFilesTool({ internalKey }),
@@ -173,7 +207,7 @@ export const processMessage = inngest.createFunction(
 
     // Create network with single agent
     const network = createNetwork({
-      name: "polaris-network",
+      name: "aster-network",
       agents: [codingAgent],
       maxIter: 20,
       router: ({ network }) => {
@@ -215,7 +249,7 @@ export const processMessage = inngest.createFunction(
 
     // Update the assistant message with the response (this also sets status to completed)
     await step.run("update-assistant-message", async () => {
-      await convex.mutation(api.system.updateMessageContent, {
+      await getConvex().mutation(api.system.updateMessageContent, {
         internalKey,
         messageId,
         content: assistantResponse,

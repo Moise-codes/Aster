@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createTool } from "@inngest/agent-kit";
-import { firecrawl } from "@/lib/firecrawl";
+import { getFirecrawl } from "@/lib/firecrawl";
 
 const paramsSchema = z.object({
   urls: z
@@ -30,7 +30,7 @@ export const createScrapeUrlsTool = () => {
 
           for (const url of urls) {
             try {
-              const result = await firecrawl.scrape(url, {
+              const result = await getFirecrawl().scrape(url, {
                 formats: ["markdown"],
               });
 

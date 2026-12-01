@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createTool } from "@inngest/agent-kit";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -44,7 +44,7 @@ export const createDeleteFilesTool = ({
       }[] = [];
 
       for (const fileId of fileIds) {
-        const file = await convex.query(api.system.getFileById, {
+        const file = await getConvex().query(api.system.getFileById, {
           internalKey,
           fileId: fileId as Id<"files">,
         });
@@ -65,7 +65,7 @@ export const createDeleteFilesTool = ({
           const results: string[] = [];
 
           for (const file of filesToDelete) {
-            await convex.mutation(api.system.deleteFile, {
+            await getConvex().mutation(api.system.deleteFile, {
               internalKey,
               fileId: file.id as Id<"files">,
             });

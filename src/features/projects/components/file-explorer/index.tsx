@@ -55,23 +55,23 @@ export const FileExplorer = ({
   };
 
   return (
-    <div className="h-full bg-sidebar">
-      <ScrollArea>
+    <div className="flex h-full min-h-0 flex-col bg-[#0b0d0c]">
+      <ScrollArea className="h-full">
         <div
           role="button"
           onClick={() => setIsOpen((value) => !value)}
-          className="group/project cursor-pointer w-full text-left flex items-center gap-0.5 h-5.5 bg-accent font-bold"
+          className="group/project flex h-8 w-full cursor-pointer items-center gap-0.5 border-b border-white/[0.04] pl-1.5 pr-1 text-left hover:bg-white/[0.03]"
         >
           <ChevronRightIcon
             className={cn(
-              "size-4 shrink-0 text-muted-foreground",
+              "size-3.5 shrink-0 text-white/30",
               isOpen && "rotate-90"
             )}
           />
-          <p className="text-xs uppercase line-clamp-1">
+          <p className="line-clamp-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/45">
             {project?.name ?? "Loading..."}
           </p>
-          <div className="opacity-0 group-hover/project:opacity-100 transition-none duration-0 flex items-center gap-0.5 ml-auto">
+          <div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity duration-0 group-hover/project:opacity-100">
             <Button
               onClick={(e) => {
                 e.stopPropagation();
@@ -81,8 +81,10 @@ export const FileExplorer = ({
               }}
               variant="highlight"
               size="icon-xs"
+              title="New file"
+              className="size-5 text-white/40 hover:bg-white/[0.08] hover:text-white/80"
             >
-              <FilePlusCornerIcon className="size-3.5" />
+              <FilePlusCornerIcon className="size-3" />
             </Button>
             <Button
               onClick={(e) => {
@@ -93,8 +95,10 @@ export const FileExplorer = ({
               }}
               variant="highlight"
               size="icon-xs"
+              title="New folder"
+              className="size-5 text-white/40 hover:bg-white/[0.08] hover:text-white/80"
             >
-              <FolderPlusIcon className="size-3.5" />
+              <FolderPlusIcon className="size-3" />
             </Button>
             <Button
               onClick={(e) => {
@@ -104,8 +108,10 @@ export const FileExplorer = ({
               }}
               variant="highlight"
               size="icon-xs"
+              title="Collapse folders"
+              className="size-5 text-white/40 hover:bg-white/[0.08] hover:text-white/80"
             >
-              <CopyMinusIcon className="size-3.5" />
+              <CopyMinusIcon className="size-3" />
             </Button>
           </div>
         </div>

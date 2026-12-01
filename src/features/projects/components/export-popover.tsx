@@ -320,10 +320,13 @@ export const ExportPopover = ({ projectId }: ExportPopoverProps) => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <div className="flex items-center gap-1.5 h-full px-3 cursor-pointer text-muted-foreground border-l hover:bg-accent/30">
+        <button
+          type="button"
+          className="flex h-7 items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 text-[10px] text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white/85"
+        >
           {getStatusIcon()}
-          <span className="text-sm">Export</span>
-        </div>
+          <span className="hidden sm:inline">Export</span>
+        </button>
       </PopoverTrigger>
       <PopoverContent className="w-80" align="start">
         {renderContent()}

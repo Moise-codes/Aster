@@ -2,7 +2,7 @@ import ky from "ky";
 import { Octokit } from "octokit";
 import { NonRetriableError } from "inngest";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 import { inngest } from "@/inngest/client";
 
 import { api } from "../../../../convex/_generated/api";
@@ -30,13 +30,13 @@ export const exportToGithub = inngest.createFunction(
       },
     ],
     onFailure: async ({ event, step }) => {
-      const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+      const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
       if (!internalKey) return;
 
       const { projectId } = event.data.event.data as ExportToGithubEvent;
 
       await step.run("set-failed-status", async () => {
-        await convex.mutation(api.system.updateExportStatus, {
+        await getConvex().mutation(api.system.updateExportStatus, {
           internalKey,
           projectId,
           status: "failed",
@@ -56,14 +56,14 @@ export const exportToGithub = inngest.createFunction(
       githubToken,
     } = event.data as ExportToGithubEvent;
 
-    const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+    const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
     if (!internalKey) {
-      throw new NonRetriableError("POLARIS_CONVEX_INTERNAL_KEY is not configured");
+      throw new NonRetriableError("ASTER_CONVEX_INTERNAL_KEY is not configured");
     };
 
     // Set status to exporting
     await step.run("set-exporting-status", async () => {
-      await convex.mutation(api.system.updateExportStatus, {
+      await getConvex().mutation(api.system.updateExportStatus, {
         internalKey,
         projectId,
         status: "exporting",
@@ -81,7 +81,7 @@ export const exportToGithub = inngest.createFunction(
     const { data: repo } = await step.run("create-repo", async () => {
       return await octokit.rest.repos.createForAuthenticatedUser({
         name: repoName,
-        description: description || `Exported from Polaris`,
+        description: description || `Exported from Aster`,
         private: visibility === "private",
         auto_init: true,
       });
@@ -102,7 +102,7 @@ export const exportToGithub = inngest.createFunction(
 
     // Fetch all project files with storage URLs
     const files = await step.run("fetch-project-files", async () => {
-      return (await convex.query(api.system.getProjectFilesWithUrls, {
+      return (await getConvex().query(api.system.getProjectFilesWithUrls, {
         internalKey,
         projectId,
       })) as FileWithUrl[];
@@ -209,7 +209,7 @@ export const exportToGithub = inngest.createFunction(
       return await octokit.rest.git.createCommit({
         owner: user.login,
         repo: repoName,
-        message: "Initial commit from Polaris",
+        message: "Initial commit from Aster",
         tree: tree.sha,
         parents: [initialCommitSha],
       });
@@ -228,7 +228,7 @@ export const exportToGithub = inngest.createFunction(
 
     // Set status to completed with repo URL
     await step.run("set-completed-status", async () => {
-      await convex.mutation(api.system.updateExportStatus, {
+      await getConvex().mutation(api.system.updateExportStatus, {
         internalKey,
         projectId,
         status: "completed",

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 import { inngest } from "@/inngest/client";
 
 import { api } from "../../../../../convex/_generated/api";
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+  const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
 
   if (!internalKey) {
     return NextResponse.json(
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const projectId = await convex.mutation(api.system.createProject, {
+  const projectId = await getConvex().mutation(api.system.createProject, {
     internalKey,
     name: repo,
     ownerId: userId,

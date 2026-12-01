@@ -3,8 +3,9 @@ import { generateText, Output } from "ai";
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 
-import { firecrawl } from "@/lib/firecrawl";
+import { getFirecrawl } from "@/lib/firecrawl";
 
 const quickEditSchema = z.object({
   editedCode: z
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
       const scrapedResults = await Promise.all(
         urls.map(async (url) => {
           try {
-            const result = await firecrawl.scrape(url, {
+            const result = await getFirecrawl().scrape(url, {
               formats: ["markdown"],
             });
 
@@ -101,8 +102,23 @@ export async function POST(request: Request) {
       .replace("{instruction}", instruction)
       .replace("{documentation}", documentationContext);
 
+    const anthropicApiKey = process.env.ANTHROPIC_API_KEY;
+    const googleApiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    const model = anthropicApiKey
+      ? anthropic("claude-3-7-sonnet-20250219")
+      : googleApiKey
+        ? google("gemini-2.5-flash")
+        : null;
+
+    if (!model) {
+      return NextResponse.json(
+        { error: "Configure ANTHROPIC_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY to use quick edit" },
+        { status: 503 },
+      );
+    }
+
     const { output } = await generateText({
-      model: anthropic("claude-3-7-sonnet-20250219"),
+      model,
       output: Output.object({ schema: quickEditSchema }),
       prompt,
     });

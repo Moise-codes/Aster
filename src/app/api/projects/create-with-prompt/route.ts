@@ -11,7 +11,7 @@ import {
 import { DEFAULT_CONVERSATION_TITLE } from "@/features/conversations/constants";
 
 import { inngest } from "@/inngest/client";
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 
 import { api } from "../../../../../convex/_generated/api";
 
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+  const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
 
   if (!internalKey) {
     return NextResponse.json(
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   });
 
   // Create project and conversation together
-  const { projectId, conversationId } = await convex.mutation(
+  const { projectId, conversationId } = await getConvex().mutation(
     api.system.createProjectWithConversation,
     {
       internalKey,
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   );
 
   // Create user message
-  await convex.mutation(api.system.createMessage, {
+  await getConvex().mutation(api.system.createMessage, {
     internalKey,
     conversationId,
     projectId,
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   });
 
   // Create assistant message placeholder with processing status
-  const assistantMessageId = await convex.mutation(
+  const assistantMessageId = await getConvex().mutation(
     api.system.createMessage,
     {
       internalKey,

@@ -1,261 +1,166 @@
-# Polaris - Build a Cursor AI Alternative
+# Aster
 
-This is the repository for a comprehensive [YouTube tutorial series](https://youtu.be/Xf9rHPNBMyQ) where we build a **fully-featured cloud IDE** from scratch.
+**The AI-native code studio.** Describe it. Build it. Ship it — in the browser and on the desktop.
 
-[![Watch the Tutorial](https://img.shields.io/badge/YouTube-Watch%20Tutorial-red?style=for-the-badge&logo=youtube)](https://youtu.be/Xf9rHPNBMyQ)
+Aster pairs a real browser IDE with an AI engineer that plans, writes, runs and ships code alongside you. It is built for people who would rather build than configure.
 
-> **Note:** This is **Part 1 of 2** of the tutorial series. The codebase is functional but incomplete - Part 2 will add the AI Agent, WebContainer preview, and GitHub integration.
+![Aster](./build/icon.png)
 
-## What We're Building
+## What is in the box
 
-Polaris is a browser-based IDE inspired by Cursor AI, featuring:
+| Surface | Details |
+| --- | --- |
+| **Studio** | CodeMirror 6 editor, file explorer, tabs, breadcrumbs, minimap, VS Code-style activity and status bars |
+| **AI agent** | Conversation + agent mode with tools for reading, creating, updating, renaming and deleting files, plus documentation scraping |
+| **Inline AI** | Ghost-text suggestions and `Cmd/Ctrl+K` quick edits with reviewable diffs |
+| **Runtime** | WebContainer preview with a live terminal, dependency install and hot reload |
+| **Projects** | Prompt-created and GitHub-imported projects, autosave, rename, delete, command palette |
+| **GitHub** | Import repositories and export finished projects |
+| **Desktop** | Electron shell for macOS, Windows and Linux, packaged with the Next.js standalone server |
+| **Marketing** | Animated landing with a live dot-globe and a scroll-expanding studio preview, about, pricing, changelog, contact, download, legal pages and a branded 404 |
+| **Auth** | Branded `/sign-in` and `/sign-up` pages with a split-screen product panel, plus modal fallback |
+| **Theme** | Dark and light themes with a toggle in the site header and auth pages, following the OS by default |
 
-- Real-time collaborative code editing
-- AI-powered code suggestions and quick edit (Cmd+K)
-- Conversation-based AI assistant
-- In-browser code execution with WebContainer
-- GitHub import/export integration
-- Multi-file project management
+## Tech stack
 
-## Tech Stack
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS 4, shadcn/ui, Radix UI
+- **Editor:** CodeMirror 6 with a custom Aster theme
+- **Data:** Convex (realtime database + file storage)
+- **Auth:** Clerk (GitHub OAuth supported)
+- **Background jobs:** Inngest + AgentKit
+- **AI:** Anthropic Claude and Google Gemini via the AI SDK
+- **Runtime:** WebContainer API + xterm.js
+- **Desktop:** Electron + electron-builder
+- **Monitoring:** Sentry
 
-| Category      | Technologies                                                |
-| ------------- | ----------------------------------------------------------- |
-| **Frontend**  | Next.js 16, React 19, TypeScript, Tailwind CSS 4            |
-| **Editor**    | CodeMirror 6, Custom Extensions, One Dark Theme             |
-| **Backend**   | Convex (Real-time DB), Inngest (Background Jobs)            |
-| **AI**        | Claude Sonnet 4 (preferred) or Gemini 2.0 Flash (free tier) |
-| **Auth**      | Clerk (with GitHub OAuth)                                   |
-| **Execution** | WebContainer API, xterm.js                                  |
-| **UI**        | shadcn/ui, Radix UI                                         |
+## Quickstart
 
-## Part 1 Contents (Chapters 1-12)
+### 1. Install
 
-### Phase 1: Foundation & Sponsor Technologies
+```bash
+npm install
+```
 
-- **Chapter 1:** Project Setup, UI Library & Theme
-- **Chapter 2:** Clerk Authentication & Protected Routes
-- **Chapter 3:** Convex Database & Real-time Setup
-- **Chapter 4:** Inngest - Background Jobs & Non-Blocking UI
-- **Chapter 5:** Firecrawl - Teaching AI with Live Documentation
-- **Chapter 6:** Sentry - Error Tracking & LLM Monitoring
-- **Chapter 7:** Projects Dashboard & Landing Page
+### 2. Configure
 
-### Phase 2: File System & Editor
+```bash
+cp .env.example .env.local
+```
 
-- **Chapter 8:** Project IDE Layout & Resizable Panes
-- **Chapter 9:** File Explorer - Full Implementation
-- **Chapter 10:** Code Editor & State Management
+Use the setup links below to create credentials, then copy their values into
+`.env.local`. Keep secret keys private and never commit that file. The public
+Clerk publishable key and Convex URL are intended for browser use; all other
+credentials should stay server-side.
 
-### Phase 3: AI Features (Partial)
+| Variables | Where to get them | Needed for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | [Clerk dashboard](https://dashboard.clerk.com/) → **API keys** | Sign in and account access |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL`, `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | No provider key needed; keep the defaults in `.env.example` | Branded auth routes and post-auth destination |
+| `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT` | [Convex dashboard](https://dashboard.convex.dev/) or run `npx convex dev` | Database, projects and file storage |
+| `CLERK_JWT_ISSUER_DOMAIN` | In the Convex deployment, set the issuer URL from your Clerk JWT template with `npx convex env set CLERK_JWT_ISSUER_DOMAIN <issuer-url>` | Clerk authentication for Convex queries |
+| `ASTER_CONVEX_INTERNAL_KEY` | Generate a long random value with a password manager | Protects internal Convex operations; use the same value in the app and Convex deployment |
+| `ANTHROPIC_API_KEY` | [Anthropic Console](https://console.anthropic.com/settings/keys) | Claude model access |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | [Google AI Studio](https://aistudio.google.com/app/apikey) | Gemini model access; either this or Anthropic is required |
+| `FIRECRAWL_API_KEY` | [Firecrawl dashboard](https://www.firecrawl.dev/app) | Optional URL scraping for the agent |
+| `SENTRY_DSN` | [Sentry](https://sentry.io/) → project settings → **Client Keys (DSN)** | Optional error monitoring |
+| `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` | [Inngest dashboard](https://app.inngest.com/) → your app → **Manage** → **Keys** | Background jobs; local development can use `npx inngest-cli@latest dev` |
+| `ASTER_DESKTOP_URL`, `ASTER_DESKTOP_PORT`, `ASTER_DEVTOOLS` | Set these only for the Electron desktop app; see `.env.example` | Optional desktop runtime settings |
+| `NEXT_PUBLIC_DESKTOP_MAC_URL`, `NEXT_PUBLIC_DESKTOP_WINDOWS_URL`, `NEXT_PUBLIC_DESKTOP_LINUX_URL` | Set these to your published installer links | Optional download buttons on `/download` |
 
-- **Chapter 11:** AI Suggestions & Quick Edit
-- **Chapter 12:** Conversation System
+For GitHub sign-in, configure the GitHub social connection in [Clerk](https://dashboard.clerk.com/). For deployment, add the same required variables to your host's environment settings (for example, [Vercel project settings](https://vercel.com/docs/projects/environment-variables)).
 
-## Part 2 Contents (Chapters 13-16) - Coming Soon
+Without Clerk and Convex keys the app still builds and the marketing site renders; the dashboard shows a setup screen instead of failing.
 
-- **Chapter 13:** AI Agent & Tools (AgentKit, file management tools)
-- **Chapter 14:** WebContainer, Terminal & Preview
-- **Chapter 15:** GitHub Import & Export
-- **Chapter 16:** AI Project Creation & Final Polish
+### 3. Run
 
-## Getting Started
+```bash
+npx convex dev        # terminal 1
+npx inngest-cli@latest dev   # terminal 2
+npm run dev           # terminal 3
+```
 
-### Prerequisites
+Open [http://localhost:3000](http://localhost:3000).
 
-- Node.js 20.09+
-- npm or pnpm
-- Accounts needed:
-  - [Clerk](https://cwa.run/clerk) - Authentication
-  - [Convex](https://cwa.run/convex) - Database
-  - [Inngest](https://cwa.run/inngest) - Background jobs
-  - [Anthropic](https://anthropic.com) or [Google AI Studio](https://aistudio.google.com) - AI API (one required)
-  - [Firecrawl](https://cwa.run/firecrawl) - Web scraping (optional)
-  - [Sentry](https://cwa.run/sentry) - Error tracking (optional)
+## Desktop app
 
-### Installation
+The Electron shell loads the hosted studio when `ASTER_DESKTOP_URL` is set. Without it, a production build starts the bundled Next.js standalone server on `127.0.0.1:3137` using Electron's embedded Node runtime.
 
-1. Clone the repository:
+```bash
+# Browser + Electron with hot reload
+npm run desktop:dev
 
-   ```bash
-   git clone https://github.com/code-with-antonio/polaris.git
-   cd polaris
-   ```
+# Build and launch against a local production server
+npm run build
+npm run desktop:start
 
-2. Install dependencies:
+# Create installers (dmg/zip, nsis, AppImage/deb)
+npm run desktop:package
+```
 
-   ```bash
-   npm install
-   ```
+Packaged output goes to `dist/`. The builder copies `.next/standalone`, `.next/static` and `public` into the app resources, so the desktop build works without a separate web server.
 
-3. Set up environment variables:
+> Release distribution: set `NEXT_PUBLIC_DESKTOP_MAC_URL`, `NEXT_PUBLIC_DESKTOP_WINDOWS_URL` and `NEXT_PUBLIC_DESKTOP_LINUX_URL` to your signed artifact URLs. Until then, the download page routes platform buttons to the contact page.
 
-   ```bash
-   cp .env.example .env.local
-   ```
+## Editor shortcuts
 
-4. Configure your `.env.local` with the required keys:
+| Shortcut | Action |
+| --- | --- |
+| `⌘/Ctrl + K` | Quick edit selected code |
+| `⌘/Ctrl + P` | Quick open a file |
+| `⌘/Ctrl + J` | Toggle the Aster AI panel |
+| `⌘/Ctrl + B` | Toggle the explorer |
+| `⌘/Ctrl + K` (dashboard) | Command palette / all projects |
+| `⌘/Ctrl + I` (dashboard) | Import from GitHub |
 
-   ```env
-   # Clerk
-   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-   CLERK_SECRET_KEY=
-
-   # Convex
-   NEXT_PUBLIC_CONVEX_URL=
-   CONVEX_DEPLOYMENT=
-   POLARIS_CONVEX_INTERNAL_KEY=  # Generate a random string
-
-   # AI Provider (choose one)
-   ANTHROPIC_API_KEY=        # Preferred - Claude Sonnet 4
-   GOOGLE_GENERATIVE_AI_API_KEY=  # Free alternative - Gemini 2.0 Flash
-
-   # Firecrawl (optional)
-   FIRECRAWL_API_KEY=
-
-   # Sentry (optional)
-   SENTRY_DSN=
-   ```
-
-5. Start the Convex development server:
-
-   ```bash
-   npx convex dev
-   ```
-
-6. In a new terminal, start the Next.js development server:
-
-   ```bash
-   npm run dev
-   ```
-
-7. In another terminal, start the Inngest dev server:
-
-   ```bash
-   npx inngest-cli@latest dev
-   ```
-
-8. Open [http://localhost:3000](http://localhost:3000)
-
-## Project Structure
+## Project structure
 
 ```
+electron/                 Electron main + preload
+build/                    App icon and packager resources
+convex/                   Schema, projects, files, conversations, system API
 src/
-├── app/                    # Next.js App Router
-│   ├── api/               # API routes
-│   │   ├── messages/      # Conversation API
-│   │   ├── suggestion/    # AI suggestions
-│   │   └── quick-edit/    # Cmd+K editing
-│   └── projects/          # Project pages
-├── components/            # Shared components
-│   ├── ui/               # shadcn/ui components
-│   └── ai-elements/      # AI conversation components
+├── app/
+│   ├── (marketing)/      Public site: landing, about, pricing, changelog,
+│   │                     contact, download, legal, 404
+│   ├── (app)/            Auth-gated dashboard and project studio
+│   └── api/              Messages, quick edit, suggestion, GitHub, Inngest
+├── components/
+│   ├── brand.tsx         Aster mark / wordmark / lockup
+│   ├── ai-elements/      Conversation, prompt and message primitives
+│   └── ui/               shadcn/ui primitives
 ├── features/
-│   ├── auth/             # Authentication
-│   ├── conversations/    # AI chat system
-│   ├── editor/           # CodeMirror setup
-│   │   └── extensions/   # Custom extensions
-│   ├── preview/          # WebContainer (Part 2)
-│   └── projects/         # Project management
-├── inngest/              # Inngest client
-└── lib/                  # Utilities
-
-convex/
-├── schema.ts             # Database schema
-├── projects.ts           # Project queries/mutations
-├── files.ts              # File operations
-├── conversations.ts      # Conversation operations
-└── system.ts             # Internal API for Inngest
+│   ├── conversations/    Chat UI + agent tools
+│   ├── editor/           CodeMirror, tabs, quick open, workspace store
+│   ├── marketing/        Site sections, data and marketing components
+│   ├── preview/          WebContainer + terminal
+│   └── projects/         Dashboard, explorer, workspace shell, GitHub flows
+└── lib/                  Utilities and lazy service clients
 ```
 
-## Features Implemented (Part 1)
+## Design system
 
-### Editor
-
-- Syntax highlighting for JS, TS, CSS, HTML, JSON, Markdown, Python
-- Line numbers and code folding
-- Minimap overview
-- Bracket matching and indentation guides
-- Multi-cursor editing
-
-### AI Features
-
-- Real-time code suggestions with ghost text
-- Quick edit with Cmd+K (select code + natural language instruction)
-- Selection tooltip for quick actions
-- Conversation sidebar with message history
-
-### File Management
-
-- File explorer with folder hierarchy
-- Create, rename, delete files and folders
-- VSCode-style file icons
-- Tab-based file navigation
-- Auto-save with debouncing
-
-### Real-time
-
-- Convex-powered instant updates
-- Optimistic UI updates
-- Background job processing with Inngest
-
-## Current Limitations (Part 1)
-
-These features are planned for Part 2:
-
-- AI agent cannot yet modify files (mock response only)
-- No message cancellation
-- No past conversations dialog
-- No code preview/execution
-- No GitHub integration
-- No AI project generation
+Aster's visual language is documented in [BRAND.md](./BRAND.md): near-black surfaces, Geist for UI, Space Grotesk for display, Source Serif 4 italic for editorial accents, and mint/sky/amber signal colors. Fonts are self-hosted in `public/fonts` so builds do not depend on Google Fonts.
 
 ## Scripts
 
 ```bash
-npm run dev       # Start development server
-npm run build     # Build for production
-npm run start     # Start production server
-npm run lint      # Run ESLint
+npm run dev              # Next.js dev server
+npm run build            # Production build (standalone output)
+npm run start            # Serve the production build
+npm run lint             # ESLint
+npm run desktop:dev      # Next.js + Electron
+npm run desktop:start    # Electron against localhost
+npm run desktop:package  # Build + create installers
 ```
 
-## Tutorial Links
+## Notes and limitations
 
-- **YouTube Playlist:** [Coming Soon]
-- **Part 1:** Chapters 1-12
-- **Part 2:** Chapters 13-16
+- The contact form validates and confirms locally; connect an email provider before launch.
+- Billing screens are presentational. Wire Stripe before charging customers.
+- Tests are not included yet; verification currently covers TypeScript, ESLint and the production build.
+- WebContainer requires cross-origin isolation. The required COOP/COEP headers are set in `next.config.ts`.
 
-## Sponsors
+## License
 
-A huge thank you to the sponsors who made this tutorial possible. Consider checking them out - they offer generous free tiers perfect for learning!
-
-### Authentication
-
-**[Clerk](https://cwa.run/clerk)** - Add authentication to your app in minutes, not days.
-
-### Database
-
-**[Convex](https://cwa.run/convex)** - The real-time database that makes building collaborative apps a breeze.
-
-### Background Jobs
-
-**[Inngest](https://cwa.run/inngest)** - Reliable background jobs and event-driven workflows.
-
-### Web Scraping
-
-**[Firecrawl](https://cwa.run/firecrawl)** - Turn any website into LLM-ready data.
-
-### Error Tracking
-
-**[Sentry](https://cwa.run/sentry)** - See what's broken and fix it fast.
-
-### Code Review
-
-**[CodeRabbit](https://cwa.run/coderabbit)** - AI-powered code reviews that catch bugs before your users do.
-
-## Acknowledgments
-
-- [Cursor](https://cursor.sh) - Inspiration for the project
-- [Orchids](https://orchids.app) - Inspiration for the project
-- [shadcn/ui](https://ui.shadcn.com) - UI components
-- [CodeMirror](https://codemirror.net) - Code editor
+Proprietary. © Aster Labs, Inc.

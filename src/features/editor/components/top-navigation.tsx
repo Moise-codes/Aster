@@ -36,10 +36,10 @@ const Tab = ({
       onClick={() => setActiveTab(fileId)}
       onDoubleClick={() => openFile(fileId, { pinned: true })}
       className={cn(
-        "flex items-center gap-2 h-8.75 pl-2 pr-1.5 cursor-pointer text-muted-foreground group border-y border-x border-transparent hover:bg-accent/30",
+        "group flex h-9 cursor-pointer items-center gap-2 border-r border-white/[0.05] pl-3 pr-1.5 text-muted-foreground transition-colors hover:bg-white/[0.03]",
         isActive &&
-          "bg-background text-foreground border-x-border border-b-background -mb-px drop-shadow",
-        isFirst && "border-l-transparent!"
+          "bg-[#0b0d0c] text-foreground shadow-[inset_0_2px_0_#7eea9b]",
+        isFirst && ""
       )}
     >
       {file === undefined ? (
@@ -48,7 +48,7 @@ const Tab = ({
         <FileIcon fileName={fileName} autoAssign className="size-4" />
       )}
       <span className={cn(
-        "text-sm whitespace-nowrap",
+        "whitespace-nowrap text-[11.5px]",
         isPreview && "italic"
       )}>
         {fileName}
@@ -86,7 +86,7 @@ export const TopNavigation = ({
 
   return (
     <ScrollArea className="flex-1">
-      <nav className="bg-sidebar flex items-center h-8.75 border-b">
+      <nav className="flex h-9 items-center border-b border-white/[0.06] bg-[#0b0d0c]">
         {openTabs.map((fileId, index) => (
           <Tab
             key={fileId}

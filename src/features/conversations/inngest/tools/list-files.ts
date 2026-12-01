@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createTool } from "@inngest/agent-kit";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -23,7 +23,7 @@ export const createListFilesTool = ({
     handler: async (_, { step: toolStep }) => {
       try {
         return await toolStep?.run("list-files", async () => {
-          const files = await convex.query(api.system.getProjectFiles, {
+          const files = await getConvex().query(api.system.getProjectFiles, {
             internalKey,
             projectId,
           });

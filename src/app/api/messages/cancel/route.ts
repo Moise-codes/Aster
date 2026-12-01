@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 
 import { inngest } from "@/inngest/client";
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const body = await request.json();
   const { projectId } = requestSchema.parse(body);
 
-  const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+  const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
 
   if (!internalKey) {
     return NextResponse.json(
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   // Find all processing messages in this project
-  const processingMessages = await convex.query(
+  const processingMessages = await getConvex().query(
     api.system.getProcessingMessages,
     {
       internalKey,
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
         },
       });
 
-      await convex.mutation(api.system.updateMessageStatus, {
+      await getConvex().mutation(api.system.updateMessageStatus, {
         internalKey,
         messageId: msg._id,
         status: "cancelled",

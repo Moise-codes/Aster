@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createTool } from "@inngest/agent-kit";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 
 import { api } from "../../../../../convex/_generated/api";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -44,7 +44,7 @@ export const createCreateFolderTool = ({
           // Validate parentId if provided
           if (parentId) {
             try {
-              const parentFolder = await convex.query(api.system.getFileById, {
+              const parentFolder = await getConvex().query(api.system.getFileById, {
                 internalKey,
                 fileId: parentId as Id<"files">,
               });
@@ -59,7 +59,7 @@ export const createCreateFolderTool = ({
             }
           }
 
-          const folderId = await convex.mutation(api.system.createFolder, {
+          const folderId = await getConvex().mutation(api.system.createFolder, {
             internalKey,
             projectId,
             name,

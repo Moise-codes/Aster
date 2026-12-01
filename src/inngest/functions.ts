@@ -1,7 +1,7 @@
 import { generateText } from "ai";
 import { inngest } from "./client";
 import { anthropic } from "@ai-sdk/anthropic";
-import { firecrawl } from "@/lib/firecrawl";
+import { getFirecrawl } from "@/lib/firecrawl";
 
 const URL_REGEX = /https?:\/\/[^\s]+/g;
 
@@ -18,7 +18,7 @@ export const demoGenerate = inngest.createFunction(
     const scrapedContent = await step.run("scrape-urls", async () => {
       const results = await Promise.all(
         urls.map(async (url) => {
-          const result = await firecrawl.scrape(
+          const result = await getFirecrawl().scrape(
             url,
             { formats: ["markdown"] },
           );

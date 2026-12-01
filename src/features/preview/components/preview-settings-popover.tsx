@@ -74,7 +74,7 @@ export const PreviewSettingsPopover = ({
         <Button
           size="sm"
           variant="ghost"
-          className="h-full rounded-none"
+          className="size-6 rounded-md p-0 text-white/40 hover:bg-white/[0.06] hover:text-white/80"
           title="Preview settings"
         >
           <SettingsIcon className="size-3" />

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 
-import { convex } from "@/lib/convex-client";
+import { getConvex } from "@/lib/convex-client";
 import { inngest } from "@/inngest/client";
 
 import { api } from "../../../../../../convex/_generated/api";
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const body = await request.json();
   const { projectId } = requestSchema.parse(body);
 
-  const internalKey = process.env.POLARIS_CONVEX_INTERNAL_KEY;
+  const internalKey = process.env.ASTER_CONVEX_INTERNAL_KEY;
 
   if (!internalKey) {
     return NextResponse.json(
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   });
 
   // Update status to cancelled
-  await convex.mutation(api.system.updateExportStatus, {
+  await getConvex().mutation(api.system.updateExportStatus, {
     internalKey,
     projectId: projectId as Id<"projects">,
     status: "cancelled",
