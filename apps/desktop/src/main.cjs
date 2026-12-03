@@ -4,16 +4,33 @@
  * The app window loads the Umuhanga web app (the same build users get in the
  * browser) inside a locked-down Electron window: no Node access in the page,
  * context isolation, a sandboxed renderer, and every outside link opened in
- * the user's browser. Local-file features will be exposed later through the
- * narrow bridge in preload.cjs.
+ * the user's browser. Sign-in pages for Google and GitHub are the one
+ * exception, so OAuth completes inside the app and the session lands here.
  */
 const { app, BrowserWindow, Menu, shell, nativeTheme, screen } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const APP_URL = process.env.UMUHANGA_URL || "https://umuhanga.com/dashboard";
+// Which server the app opens: UMUHANGA_URL at run time, else "appUrl" in package.json (set before building installers).
+const APP_URL = process.env.UMUHANGA_URL || require("../package.json").appUrl || "https://umuhanga.com/dashboard";
 const APP_ORIGIN = new URL(APP_URL).origin;
 const PROTOCOL = "umuhanga";
+
+/** OAuth providers whose sign-in pages may load inside the window. */
+const SIGN_IN_HOSTS = new Set(["accounts.google.com", "github.com"]);
+const isSignInPage = (url) => {
+  try {
+    const { hostname, pathname, protocol } = new URL(url);
+    if (protocol !== "https:" || !SIGN_IN_HOSTS.has(hostname)) return false;
+    return hostname !== "github.com" || pathname.startsWith("/login") || pathname.startsWith("/sessions");
+  } catch {
+    return false;
+  }
+};
+
+// Google refuses sign-in from embedded browsers that announce themselves, so the
+// window identifies as the Chrome it is built on.
+app.userAgentFallback = app.userAgentFallback.replace(/\s?(Electron|Umuhanga|@umuhanga\/desktop)\/[^\s]+/g, "");
 
 let mainWindow = null;
 let pendingDeepLink = null;
@@ -103,7 +120,7 @@ function createWindow() {
     return { action: "deny" };
   });
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    if (new URL(url).origin !== APP_ORIGIN) {
+    if (new URL(url).origin !== APP_ORIGIN && !isSignInPage(url)) {
       event.preventDefault();
       if (/^https?:/.test(url)) void shell.openExternal(url);
     }
@@ -163,10 +180,29 @@ function buildMenu() {
       submenu: [
         { label: "Changelog", click: () => shell.openExternal(`${APP_ORIGIN}/changelog`) },
         { label: "Send feedback", click: () => shell.openExternal(`${APP_ORIGIN}/contact?topic=feedback`) },
+        ...(app.isPackaged
+          ? [{ label: "Check for updates", click: () => require("electron-updater").autoUpdater.checkForUpdatesAndNotify() }]
+          : []),
       ],
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+/* ---------- Updates ---------- */
+
+/** Installed builds check GitHub Releases for updates and install them on the next restart. */
+function checkForUpdates() {
+  if (!app.isPackaged) return;
+  try {
+    const { autoUpdater } = require("electron-updater");
+    autoUpdater.autoDownload = true;
+    autoUpdater.on("error", (error) => console.error("Update check failed:", error?.message ?? error));
+    void autoUpdater.checkForUpdatesAndNotify();
+    setInterval(() => void autoUpdater.checkForUpdatesAndNotify(), 6 * 60 * 60 * 1000).unref();
+  } catch (error) {
+    console.error("Updater unavailable:", error);
+  }
 }
 
 /* ---------- Lifecycle ---------- */
@@ -200,6 +236,7 @@ if (!app.requestSingleInstanceLock()) {
     if (initial) pendingDeepLink = deepLinkToUrl(initial);
     buildMenu();
     createWindow();
+    checkForUpdates();
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });

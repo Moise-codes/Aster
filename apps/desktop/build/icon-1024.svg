@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#2a2418"/>
+      <stop offset="1" stop-color="#110f0c"/>
+    </radialGradient>
+  </defs>
+  <!-- macOS-style tile: 824px rounded square centred on a 1024 canvas -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <g transform="translate(512 528) scale(19) translate(-16 -17)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+    <path d="M5 28.5 16 17.5l11 11" stroke="#8a857b"/>
+    <path d="M6.5 21 16 11.5l9.5 9.5" stroke="#c9c4b8"/>
+    <path d="M10 11.5 16 5.5l6 6" stroke="#f2c230"/>
+  </g>
+</svg>
