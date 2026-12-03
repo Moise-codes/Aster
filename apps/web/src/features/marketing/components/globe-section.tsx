@@ -1,6 +1,6 @@
 import { Globe } from "@/components/effects/globe";
 import { Reveal } from "@/components/effects/reveal";
-import { Container, Eyebrow } from "@/components/ui/section";
+import { Container } from "@/components/ui/section";
 
 const facts = [
   { value: "Web", label: "Available now", note: "Runs in any modern browser, nothing to install" },
@@ -13,9 +13,8 @@ export function GlobeSection() {
     <section className="relative overflow-hidden py-20 sm:py-28">
       <Container className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
         <Reveal className="flex flex-col gap-6">
-          <Eyebrow>Everywhere you work</Eyebrow>
           <h2 className="text-title text-gradient text-4xl sm:text-5xl">
-            Start in the browser. Pick up on the desktop.
+            Start in the browser. <em>Pick up on the desktop.</em>
           </h2>
           <p className="max-w-lg text-pretty text-base leading-relaxed text-muted sm:text-lg">
             Your projects, settings and agent history follow you between devices, so you can pick up exactly where you

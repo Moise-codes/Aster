@@ -22,7 +22,7 @@ const channels = [
 export default function ContactPage() {
   return (
     <>
-      <PageHero eyebrow="Contact" title="Talk to a person." description="Questions, feedback, team plans or press. Every message is read by someone on the team." />
+      <PageHero eyebrow="Contact" title={<>Talk to <em>a person.</em></>} description="Questions, feedback, team plans or press. Every message is read by someone on the team." />
       <Container className="grid max-w-[1040px] gap-6 pb-28 lg:grid-cols-[1fr_320px]">
         <Reveal className="rounded-3xl border border-border bg-surface p-6 sm:p-10">
           <Suspense>

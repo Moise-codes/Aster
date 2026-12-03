@@ -74,7 +74,7 @@ export default function PricingPage() {
     <>
       <PageHero
         eyebrow="Pricing"
-        title="Free while we build it together."
+        title={<>Free while we <em>build it together.</em></>}
         description="The full editor and agent are free during early access. Pro and Team open at launch, priced for people who ship."
       />
 
@@ -132,7 +132,7 @@ export default function PricingPage() {
       <section className="py-20 sm:py-28">
         <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
-            <SectionHeading align="left" eyebrow="Billing" title="Pricing questions." />
+            <SectionHeading align="left" title={<>Pricing <em>questions.</em></>} />
           </Reveal>
           <Reveal delay={0.1}>
             <Faq items={pricingFaqs} />

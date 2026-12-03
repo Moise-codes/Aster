@@ -14,7 +14,9 @@ export function CtaBand() {
           <h2 className="text-display text-4xl sm:text-6xl">
             <span className="text-foreground">Your next editor.</span>
             <br />
-            <span className="text-subtle">An expert at your side.</span>
+            <span className="text-muted">
+              An expert <em className="text-accent-text">at your side.</em>
+            </span>
           </h2>
         </Reveal>
         <Reveal delay={0.1} className="flex flex-col items-start gap-3 lg:items-end">

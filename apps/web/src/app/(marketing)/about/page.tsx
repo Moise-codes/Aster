@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 
+import Image from "next/image";
+
 import { Reveal } from "@/components/effects/reveal";
-import { Container, Eyebrow, SectionHeading } from "@/components/ui/section";
+import { CornerMarks } from "@/components/ui/frame";
+import { Container, SectionHeading } from "@/components/ui/section";
 import { CtaBand } from "@/features/marketing/components/cta-band";
+import { GlobeSection } from "@/features/marketing/components/globe-section";
 import { PageHero } from "@/features/marketing/components/page-hero";
 import { site } from "@/lib/site";
+
+import kigaliSunset from "../../../../public/images/kigali-sunset.jpg";
 
 export const metadata: Metadata = {
   title: "About",
@@ -35,24 +41,36 @@ export default function AboutPage() {
     <>
       <PageHero
         eyebrow="About"
-        title="Craft deserves an expert companion."
+        title={<>Craft deserves an <em>expert companion.</em></>}
         description="We are building the editor we always wanted: fast and familiar, shaped by the person using it, with an AI engineer that earns its place."
       />
 
       <section className="py-16 sm:py-24">
-        <Container className="grid items-start gap-12 lg:grid-cols-2">
-          <Reveal className="relative overflow-hidden rounded-3xl border border-border bg-surface p-8 sm:p-10">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--accent)_22%,transparent),transparent)] blur-2xl" />
-            <div className="relative">
-              <Eyebrow>Our mission</Eyebrow>
-              <p className="text-title mt-6 text-4xl text-foreground sm:text-5xl">Make every developer more capable, not less involved.</p>
-              <p className="mt-6 text-lg leading-relaxed text-muted">
-                Umuhanga is a code editor with an AI engineer built in. It plans, writes, runs and reviews code with you —
-                and leaves every decision in your hands.
-              </p>
-            </div>
+        <Container className="grid items-stretch gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <Reveal className="frame-corners">
+            <CornerMarks />
+            <figure className="relative h-full min-h-[380px] overflow-hidden rounded-[24px] border border-border">
+              <Image
+                src={kigaliSunset}
+                alt="Kigali's skyline at sunset"
+                fill
+                sizes="(min-width: 1024px) 600px, 100vw"
+                placeholder="blur"
+                className="object-cover object-[55%_60%]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+              <figcaption className="absolute inset-x-0 bottom-0 p-7 sm:p-9">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">u·mu·ha·nga, Kinyarwanda</p>
+                <p className="text-title mt-3 text-3xl text-white sm:text-4xl">
+                  An expert. Someone <em className="text-[oklch(0.88_0.13_86)]">skilled at their craft.</em>
+                </p>
+              </figcaption>
+            </figure>
           </Reveal>
-          <Reveal delay={0.1} className="flex flex-col gap-6 text-[17px] leading-relaxed text-muted">
+          <Reveal delay={0.1} className="flex flex-col justify-center gap-6 text-[17px] leading-relaxed text-muted">
+            <p className="text-title text-3xl text-foreground sm:text-4xl">
+              Make every developer more capable, <em className="text-accent-text">not less involved.</em>
+            </p>
             <p>
               Software is written by people who care about getting it right. The tools around them keep getting more
               capable, and noisier. We think the best AI in an editor should behave like the best colleague you have
@@ -70,7 +88,7 @@ export default function AboutPage() {
       <section className="py-16 sm:py-24">
         <Container>
           <Reveal>
-            <SectionHeading eyebrow="Principles" title="What we will not compromise on." />
+            <SectionHeading title={<>What we will <em>not compromise on.</em></>} />
           </Reveal>
           <div className="mt-14 grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-2">
             {principles.map((p, i) => (
@@ -83,6 +101,8 @@ export default function AboutPage() {
           </div>
         </Container>
       </section>
+
+      <GlobeSection />
 
       <CtaBand />
     </>

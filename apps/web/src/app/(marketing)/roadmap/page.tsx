@@ -49,7 +49,7 @@ export default function RoadmapPage() {
     <>
       <PageHero
         eyebrow="Roadmap"
-        title="Built in the open."
+        title={<>Built <em>in the open.</em></>}
         description="What we have shipped, what we are building now, and what comes next. Tell us what matters to you."
       >
         <div className="mt-2 flex flex-wrap justify-center gap-2">

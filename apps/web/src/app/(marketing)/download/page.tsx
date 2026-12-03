@@ -38,7 +38,7 @@ export default function DownloadPage() {
     <>
       <PageHero
         eyebrow="Download"
-        title="In your browser or on your desktop."
+        title={<>In your browser or <em>on your desktop.</em></>}
         description="Umuhanga runs in any modern browser. The desktop app opens the same projects, signs in the same way and updates itself."
       />
 

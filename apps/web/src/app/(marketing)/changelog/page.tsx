@@ -24,7 +24,7 @@ const formatDate = (iso: string) =>
 export default function ChangelogPage() {
   return (
     <>
-      <PageHero eyebrow="Changelog" title="What's new." description="Every release, newest first. Small, honest notes about what changed." />
+      <PageHero eyebrow="Changelog" title={<>What&apos;s <em>new.</em></>} description="Every release, newest first. Small, honest notes about what changed." />
       <Container className="max-w-[960px] pb-24">
         {releases.map((release) => (
           <Reveal key={release.version} className="grid gap-6 border-t border-border py-12 md:grid-cols-[200px_1fr]">
