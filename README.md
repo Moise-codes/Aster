@@ -11,14 +11,31 @@ The project is being rebuilt from scratch in phases. The previous implementation
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 | Brand, design system, project foundation | ✅ Done |
-| 1 | Marketing site — landing page | ✅ Done |
-| 1 | Marketing site — pricing, about, changelog, download, contact, legal, blog | ⏳ Next |
-| 2 | App UI on mock data — auth, dashboard, editor workbench, agent panel, settings | Planned |
-| 3 | Backend — API, auth, agent loop, streaming | Planned |
+| 1 | Website — landing, pricing, roadmap, changelog, about, download, contact, privacy, terms | ✅ Done |
+| 2 | App UI — sign in/up, dashboard, editor workbench, agent panel, settings (on preview data) | ✅ Done |
+| 3 | Backend — API, auth, agent loop, streaming | ⏳ Next |
 | 4 | Database — schema, migrations, real data | Planned |
-| 5 | Runtime — terminal, preview, sandbox, GitHub | Planned |
+| 5 | Runtime — real terminal, preview, sandbox, GitHub | Planned |
 | 6 | Desktop — Electron shell, native title bar, installers | Planned |
 | 7 | Polish — billing, monitoring, tests, deploy | Planned |
+
+### Preview mode
+
+Until the backend lands, every server call goes through `src/lib/preview-api.ts`, and sessions, projects
+and preferences are kept in the browser (`src/stores/*`). Sign up with any email to try the app. Phase 3
+replaces these stand-ins without changing the screens.
+
+## Routes
+
+| Area | Routes |
+| --- | --- |
+| Website | `/`, `/pricing`, `/roadmap`, `/changelog`, `/about`, `/download`, `/contact`, `/legal/privacy`, `/legal/terms` |
+| Auth | `/sign-in`, `/sign-up`, `/forgot-password` |
+| App | `/dashboard`, `/settings`, `/projects/[projectId]` (workbench) |
+
+### Workbench shortcuts
+
+`Ctrl/⌘ P` go to file · `Ctrl/⌘ K` command palette · `Ctrl/⌘ B` sidebar · `Ctrl/⌘ J` terminal · `Ctrl/⌘ I` agent · `Ctrl/⌘ ⇧ E/F/G` explorer, search, source control
 
 ## Design system
 
@@ -34,6 +51,8 @@ The project is being rebuilt from scratch in phases. The previous implementation
 - Tailwind CSS 4 with design tokens
 - Radix UI primitives for accessible behavior (dialog, accordion, …)
 - Motion for animation, Lucide for icons
+- CodeMirror 6 for the editor, react-resizable-panels for the workbench, cmdk for the command palette
+- Zustand for client state
 
 ## Develop
 
@@ -55,6 +74,12 @@ src/
     effects/            globe, spotlight card, marquee, reveal
     theme/              theme script and toggle
     ui/                 buttons, badges, layout primitives
-  features/marketing/   landing sections, data and helpers
+  features/
+    marketing/          website sections, data and forms
+    auth/               sign in, sign up, password reset
+    app/                app shell, dashboard, settings
+    workbench/          editor, explorer, terminal, agent panel, command palette
+    projects/           project templates
+  stores/               session, projects and preferences (preview storage)
   lib/                  utilities and site config
 ```
