@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /** Installers are attached to each GitHub release; "latest" always points at the newest one. */
-const RELEASES = "https://github.com/Moise-codes/Aster/releases";
+const RELEASES = "https://github.com/Moise-codes/Umuhanga/releases";
 const download = (file: string) => `${RELEASES}/latest/download/${file}`;
 
 const platforms = [
