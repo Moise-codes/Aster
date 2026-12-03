@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { CornerMarks } from "@/components/ui/frame";
 import { Input } from "@/components/ui/field";
 import { menuContent, menuItem } from "@/features/app/components/user-menu";
 import { ImportDialog } from "@/features/app/components/import-dialog";
@@ -152,7 +153,9 @@ export function DashboardView() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm text-subtle">{greeting()}{user ? `, ${user.name.split(" ")[0]}` : ""}</p>
-          <h1 className="text-title mt-1 text-3xl text-foreground">Projects</h1>
+          <h1 className="text-title mt-1 text-[2rem] text-foreground">
+            Your <em className="text-accent-text">projects</em>
+          </h1>
         </div>
         <div className="flex gap-2">
           <ImportDialog defaultOpen={params.get("import") === "1"}>
@@ -206,12 +209,15 @@ export function DashboardView() {
           ))}
         </div>
       ) : (
-        <div className="mt-6 flex flex-col items-center gap-4 rounded-3xl border border-dashed border-border-strong px-6 py-20 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-surface-2 text-subtle">
+        <div className="frame-corners mt-6 flex flex-col items-center gap-4 border border-dashed border-border-strong bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_60%)] px-6 py-20 text-center">
+          <CornerMarks />
+          <span className="flex size-12 items-center justify-center rounded-2xl border border-border bg-surface-2 text-subtle">
             <FileCode2Icon className="size-6" />
           </span>
           <div>
-            <h2 className="text-lg font-medium text-foreground">{query ? "No projects match" : "No projects yet"}</h2>
+            <h2 className="text-title text-2xl text-foreground">
+              {query ? "No projects match" : <>Start something <em className="text-accent-text">new.</em></>}
+            </h2>
             <p className="mt-1 text-sm text-muted">{query ? `Nothing called “${query}”.` : "Create your first project to open the workbench."}</p>
           </div>
           {!query && (
