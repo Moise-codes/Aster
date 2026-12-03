@@ -136,11 +136,11 @@ export function CustomizeSection() {
           />
         </Reveal>
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-[320px_1fr]">
-          <Reveal className="flex flex-col gap-7 rounded-3xl border border-border bg-surface/80 p-6 backdrop-blur">
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:mt-16 sm:gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <Reveal className="flex min-w-0 flex-col gap-6 rounded-3xl border border-border bg-surface/80 p-4 backdrop-blur sm:gap-7 sm:p-6">
             <div className="flex flex-col gap-2.5">
               <span className="text-eyebrow text-subtle">Theme</span>
-              <div role="radiogroup" aria-label="Theme" className="grid grid-cols-2 gap-2">
+              <div role="radiogroup" aria-label="Theme" className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-2">
                 {themes.map((t) => (
                   <button
                     key={t.id}
@@ -149,7 +149,7 @@ export function CustomizeSection() {
                     aria-checked={themeId === t.id}
                     onClick={() => setThemeId(t.id)}
                     className={cn(
-                      "flex flex-col gap-2 rounded-2xl border p-2.5 text-left transition-colors",
+                      "flex min-w-0 flex-col gap-2 rounded-2xl border p-2.5 text-left transition-colors",
                       themeId === t.id ? "border-accent-line bg-accent-soft" : "border-border hover:border-border-strong",
                     )}
                   >
@@ -161,9 +161,9 @@ export function CustomizeSection() {
                         <span key={v} className="h-full flex-1 rounded-sm" style={{ background: t.vars[v] }} />
                       ))}
                     </span>
-                    <span className="flex flex-col">
-                      <span className="text-[13px] text-foreground">{t.name}</span>
-                      <span className="text-[11px] text-subtle">{t.note}</span>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate text-[13px] text-foreground">{t.name}</span>
+                      <span className="truncate text-[11px] text-subtle">{t.note}</span>
                     </span>
                   </button>
                 ))}
@@ -195,14 +195,14 @@ export function CustomizeSection() {
                 max={16}
                 value={fontSize}
                 onChange={(e) => setFontSize(Number(e.target.value))}
-                className="accent-[var(--accent)]"
+                className="w-full accent-[var(--accent)]"
               />
             </div>
 
             <Segmented label="Keymap" value={keymap} options={keymaps} onChange={setKeymap} />
           </Reveal>
 
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="min-w-0">
             <div
               className="overflow-hidden rounded-3xl border border-border-strong shadow-elevated transition-colors duration-500"
               style={{ ...(theme.vars as unknown as CSSProperties), background: "var(--surface)", color: "var(--foreground)" }}
@@ -211,13 +211,13 @@ export function CustomizeSection() {
                 <span className="size-2.5 rounded-full bg-[var(--border)]" />
                 <span className="size-2.5 rounded-full bg-[var(--border)]" />
                 <span className="size-2.5 rounded-full bg-[var(--border)]" />
-                <span className="ml-3 font-mono text-[11px] text-[var(--subtle)]">dashboard.tsx, atelier</span>
+                <span className="ml-3 truncate font-mono text-[11px] text-[var(--subtle)]">dashboard.tsx, atelier</span>
               </div>
-              <motion.div layout className={cn("flex h-[380px]", sidebar === "Right" && "flex-row-reverse")}>
+              <motion.div layout className={cn("flex h-[300px] sm:h-[380px]", sidebar === "Right" && "flex-row-reverse")}>
                 <motion.div
                   layout
                   className={cn(
-                    "flex w-10 flex-col items-center gap-4 border-[var(--border)] py-3 text-[var(--subtle)]",
+                    "flex w-10 shrink-0 flex-col items-center gap-4 border-[var(--border)] py-3 text-[var(--subtle)]",
                     sidebar === "Left" ? "border-r" : "border-l",
                   )}
                   style={{ background: "var(--surface-2)" }}
@@ -230,7 +230,7 @@ export function CustomizeSection() {
                 <motion.div
                   layout
                   className={cn(
-                    "hidden w-40 flex-col gap-1 border-[var(--border)] p-3 font-mono text-[11px] text-[var(--muted)] sm:flex",
+                    "hidden w-40 shrink-0 flex-col gap-1 border-[var(--border)] p-3 font-mono text-[11px] text-[var(--muted)] sm:flex",
                     sidebar === "Left" ? "border-r" : "border-l",
                   )}
                 >
@@ -243,9 +243,9 @@ export function CustomizeSection() {
                     </span>
                   ))}
                 </motion.div>
-                <motion.div layout className="min-w-0 flex-1 overflow-hidden p-4 font-mono" style={{ fontSize, lineHeight: 1.75 }}>
+                <motion.div layout className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden p-3 font-mono [scrollbar-width:thin] sm:p-4" style={{ fontSize, lineHeight: 1.75 }}>
                   {code.map((line, i) => (
-                    <div key={i} className="flex whitespace-pre">
+                    <div key={i} className="flex w-max whitespace-pre">
                       <span className="w-7 shrink-0 select-none text-[var(--faint)]">{i + 1}</span>
                       <span>{highlight(line)}</span>
                     </div>
@@ -272,14 +272,16 @@ export function CustomizeSection() {
                 )}
               </motion.div>
               <div
-                className="flex h-7 items-center gap-3 border-t border-[var(--border)] px-3 font-mono text-[10.5px] text-[var(--subtle)]"
+                className="flex h-7 items-center gap-3 overflow-hidden whitespace-nowrap border-t border-[var(--border)] px-3 font-mono text-[10.5px] text-[var(--subtle)]"
                 style={{ background: "var(--surface-2)" }}
               >
                 <span className="flex items-center gap-1">
                   <KeyboardIcon className="size-3" /> {keymap}
                 </span>
                 <span>{theme.name}</span>
-                <span className="ml-auto">{fontSize}px · UTF-8 · TSX</span>
+                <span className="ml-auto">
+                  {fontSize}px<span className="hidden sm:inline"> · UTF-8 · TSX</span>
+                </span>
               </div>
             </div>
           </Reveal>

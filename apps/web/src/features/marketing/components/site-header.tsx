@@ -22,7 +22,7 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const link = "rounded-full px-3 py-2 text-[13.5px] text-muted transition-colors duration-300 ease-out hover:text-foreground focus-visible:text-foreground";
+  const link = "whitespace-nowrap rounded-full px-3 py-2 text-[13.5px] text-muted transition-colors duration-300 ease-out hover:text-foreground focus-visible:text-foreground";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -46,14 +46,14 @@ export function SiteHeader() {
           </Link>
 
           <div className="col-start-3 flex items-center justify-end gap-0.5">
-            <nav aria-label="More" className="hidden items-center gap-0.5 lg:flex">
+            <nav aria-label="More" className="hidden items-center gap-0.5 xl:flex">
               {navRight.map((item) => (
                 <Link key={item.href} href={item.href} className={link}>
                   {item.label}
                 </Link>
               ))}
             </nav>
-            <span aria-hidden="true" className="mx-2 hidden h-4 w-px bg-border-strong lg:block" />
+            <span aria-hidden="true" className="mx-2 hidden h-4 w-px bg-border-strong xl:block" />
             <div className="hidden items-center gap-1 md:flex">
               <ThemeMenu />
               <Link href="/sign-in" className={link}>
