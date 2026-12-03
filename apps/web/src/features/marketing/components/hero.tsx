@@ -1,103 +1,118 @@
 "use client";
 
-import { ArrowRightIcon, DownloadIcon, GlobeIcon } from "lucide-react";
+import { ArrowRightIcon, DownloadIcon } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/section";
+import { CornerMarks } from "@/components/ui/frame";
 import { ProductWindow } from "@/features/marketing/components/product-window";
 import { site } from "@/lib/site";
 
+import kigaliSunset from "../../../../public/images/kigali-sunset.jpg";
+
+/**
+ * The opening frame: a drafted headline block, then the editor itself resting
+ * on a photograph of Kigali at dusk, where Umuhanga is made.
+ */
 export function Hero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "start 0.25"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 22, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.9, 1]);
-  const y = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 40, 0]);
+  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "start 0.3"] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 14, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.94, 1]);
+  const photoY = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -40, 0]);
 
   return (
-    <section className="relative isolate overflow-hidden pt-32 sm:pt-40">
-      {/* Background: aurora, light beams and grain */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="aurora aurora-a" />
-        <div className="aurora aurora-b" />
-        <div className="light-beams absolute inset-x-0 top-0 h-[720px]" />
-        <div className="bg-noise absolute inset-0" />
+    <section className="relative isolate overflow-hidden pt-28 sm:pt-32">
+      {/* Drafting grid: the container's edges continue as hairlines through the hero. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-y-0 left-1/2 w-full max-w-[1200px] -translate-x-1/2 border-x border-border" />
+        <div className="absolute left-1/2 top-0 h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--accent-soft),transparent)] opacity-70 blur-2xl" />
       </div>
 
-      <Container className="flex flex-col items-center text-center">
-        <div className="animate-fade-up">
-          <Link
-            href="/roadmap"
-            className="group inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 py-1 pl-1 pr-3 text-xs text-muted backdrop-blur transition-colors hover:border-accent-line hover:text-foreground"
-          >
-            <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-semibold text-accent-foreground">
-              {site.stage}
-            </span>
-            See what we&apos;re building next
-            <ArrowRightIcon className="size-3 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-
-        <h1
-          style={{ animationDelay: "80ms" }}
-          className="animate-fade-up text-display text-gradient mt-7 max-w-4xl text-[2.9rem] sm:text-7xl lg:text-[5.4rem]"
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center px-4 text-center sm:px-6">
+        <Link
+          href="/roadmap"
+          className="animate-fade-up group inline-flex items-center gap-2.5 rounded-full border border-border-strong bg-surface/60 py-1 pl-3 pr-2.5 text-[12.5px] text-muted backdrop-blur transition-colors hover:border-accent-line hover:text-foreground"
         >
-          The expert engineer <span className="text-gold">in your editor.</span>
-        </h1>
+          <span className="size-1.5 rounded-full bg-accent shadow-[0_0_0_3px_var(--accent-soft)]" aria-hidden="true" />
+          {site.stage}, made in Kigali
+          <span className="h-3 w-px bg-border-strong" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 text-foreground">
+            Roadmap
+            <ArrowRightIcon className="size-3 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+
+        <div className="frame-corners mt-9 px-4 py-6 sm:px-10 sm:py-8">
+          <CornerMarks />
+          <h1
+            style={{ animationDelay: "80ms" }}
+            className="animate-fade-up text-display max-w-4xl text-[2.7rem] text-foreground sm:text-7xl lg:text-[5.6rem]"
+          >
+            The expert engineer <em className="text-accent-text">in your editor.</em>
+          </h1>
+        </div>
 
         <p
           style={{ animationDelay: "180ms" }}
-          className="animate-fade-up mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted sm:text-lg"
+          className="animate-fade-up mt-7 max-w-[34rem] text-pretty text-base leading-relaxed text-muted sm:text-lg"
         >
-          A code editor you can shape like your own workshop, with an agent that plans, writes, runs and reviews code
-          beside you. In the browser and on your desktop.
+          A code editor with an engineer built in. It reads your project, proposes a plan, writes the change and runs
+          your tests, and nothing lands until you have reviewed it.
         </p>
 
-        <div
-          style={{ animationDelay: "260ms" }}
-          className="animate-fade-up mt-9 flex flex-col items-center gap-3 sm:flex-row"
-        >
+        <div style={{ animationDelay: "260ms" }} className="animate-fade-up mt-9 flex flex-col items-center gap-3 sm:flex-row">
           <Button asChild size="lg">
             <Link href="/sign-up">
-              <GlobeIcon />
               Start building free
+              <ArrowRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
             <Link href="/download">
               <DownloadIcon />
-              Desktop app
+              Get the desktop app
             </Link>
           </Button>
         </div>
-
-        <p
-          style={{ animationDelay: "400ms" }}
-          className="animate-fade-up mt-5 font-mono text-[11px] text-subtle"
-        >
-          Free during early access · Browser, macOS, Windows and Linux
+        <p style={{ animationDelay: "360ms" }} className="animate-fade-up mt-5 text-[12.5px] text-subtle">
+          Free during early access. Browser, macOS, Windows and Linux.
         </p>
-      </Container>
-
-      <div ref={stageRef} className="relative mt-16 px-3 [perspective:1600px] sm:mt-20 sm:px-6">
-        <motion.div
-          style={{ rotateX, scale, y, transformOrigin: "50% 0%" }}
-          className="mx-auto max-w-[1200px]"
-        >
-          <div className="border-beam rounded-2xl">
-            <ProductWindow />
-          </div>
-        </motion.div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent"
-        />
       </div>
 
+      <div ref={stageRef} className="relative mt-16 sm:mt-20">
+        {/* The photograph sits behind the lower half of the window and fades into the page. */}
+        <motion.div style={{ y: photoY }} aria-hidden="true" className="absolute inset-x-0 top-[38%] bottom-0 -z-10 overflow-hidden">
+          <Image
+            src={kigaliSunset}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            placeholder="blur"
+            className="object-cover object-[50%_62%] opacity-90 [filter:saturate(0.9)_contrast(1.05)]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/20 to-background" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,var(--background)_95%)]" />
+        </motion.div>
+
+        <div className="px-3 [perspective:1600px] sm:px-6">
+          <motion.div style={{ rotateX, scale, transformOrigin: "50% 0%" }} className="mx-auto max-w-[1120px]">
+            <div className="rounded-[20px] border border-border-strong bg-surface/40 p-1.5 shadow-[0_40px_120px_-30px_oklch(0_0_0/0.75)] backdrop-blur-sm sm:p-2">
+              <ProductWindow />
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="mx-auto mt-6 flex max-w-[1120px] items-center justify-between px-4 pb-4 text-[11.5px] text-subtle sm:px-6">
+          <span className="font-mono uppercase tracking-[0.14em]">Kigali, at dusk</span>
+          <span className="hidden font-mono uppercase tracking-[0.14em] sm:inline">1.9441° S, 30.0619° E</span>
+        </div>
+      </div>
     </section>
   );
 }

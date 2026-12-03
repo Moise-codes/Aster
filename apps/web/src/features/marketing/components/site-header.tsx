@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeMenu, ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { nav } from "@/lib/site";
+import { nav, navLeft, navRight } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
@@ -22,47 +22,50 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const link = "rounded-full px-3 py-2 text-[13.5px] text-muted transition-colors duration-300 ease-out hover:text-foreground focus-visible:text-foreground";
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
+    <header className="fixed inset-x-0 top-0 z-50">
       <div
         className={cn(
-          "mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full border px-3 pl-4 transition-[background-color,border-color,box-shadow,max-width] duration-500 ease-out",
-          scrolled
-            ? "max-w-[980px] border-border-strong bg-overlay shadow-elevated backdrop-blur-xl"
-            : "border-transparent bg-transparent",
+          "border-b transition-[background-color,border-color] duration-500 ease-out",
+          scrolled ? "border-border bg-overlay backdrop-blur-xl" : "border-transparent bg-transparent",
         )}
       >
-        <Link href="/" aria-label="Umuhanga home" className="rounded-full">
-          <Logo />
-        </Link>
-
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-3.5 py-2 text-[13.5px] text-muted transition-colors duration-300 ease-out hover:text-foreground/90 focus-visible:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-1.5 md:flex">
-          <ThemeMenu />
-          <Link
-            href="/sign-in"
-            className="rounded-full px-3 py-2 text-[13.5px] text-muted transition-colors duration-300 ease-out hover:text-foreground/90 focus-visible:text-foreground"
-          >
-            Sign in
+        <div className="mx-auto grid h-16 max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
+          <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
+            {navLeft.map((item) => (
+              <Link key={item.href} href={item.href} className={link}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          {/* On phones the logo sits left and the menu button right. */}
+          <Link href="/" aria-label="Umuhanga home" className="col-start-1 justify-self-start rounded-full md:col-start-2 md:justify-self-center">
+            <Logo />
           </Link>
-          <Button asChild size="sm">
-            <Link href="/download">
-              Download
-              <ArrowRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
-            </Link>
-          </Button>
-        </div>
+
+          <div className="col-start-3 flex items-center justify-end gap-0.5">
+            <nav aria-label="More" className="hidden items-center gap-0.5 lg:flex">
+              {navRight.map((item) => (
+                <Link key={item.href} href={item.href} className={link}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <span aria-hidden="true" className="mx-2 hidden h-4 w-px bg-border-strong lg:block" />
+            <div className="hidden items-center gap-1 md:flex">
+              <ThemeMenu />
+              <Link href="/sign-in" className={link}>
+                Sign in
+              </Link>
+              <Button asChild size="sm">
+                <Link href="/sign-up">
+                  Start free
+                  <ArrowRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
+                </Link>
+              </Button>
+            </div>
 
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger asChild>
@@ -104,12 +107,14 @@ export function SiteHeader() {
                   <Link href="/sign-in" onClick={() => setOpen(false)}>Sign in</Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/download" onClick={() => setOpen(false)}>Download</Link>
+                  <Link href="/sign-up" onClick={() => setOpen(false)}>Start free</Link>
                 </Button>
               </div>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
+          </div>
+        </div>
       </div>
     </header>
   );

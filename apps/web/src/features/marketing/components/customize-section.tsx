@@ -131,7 +131,7 @@ export function CustomizeSection() {
         <Reveal>
           <SectionHeading
             eyebrow="Make it yours"
-            title="Make it look and feel like yours."
+            title={<>Make it look and feel <em>like yours.</em></>}
             description="Themes, layouts, fonts and keymaps you can change in seconds and carry everywhere. Try it, this preview is live."
           />
         </Reveal>

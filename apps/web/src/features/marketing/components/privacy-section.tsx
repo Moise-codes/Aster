@@ -1,4 +1,4 @@
-import { EyeOffIcon, KeyRoundIcon, LockKeyholeIcon, ShieldCheckIcon } from "lucide-react";
+import { EyeOffIcon, KeyRoundIcon, ShieldCheckIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Reveal } from "@/components/effects/reveal";
@@ -14,12 +14,11 @@ export function PrivacySection() {
   return (
     <section className="py-20 sm:py-28">
       <Container>
-        <Reveal className="relative overflow-hidden rounded-[2rem] border border-border bg-surface p-8 sm:p-14">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-accent/10 blur-3xl" />
+        <Reveal className="relative overflow-hidden rounded-[28px] border border-border bg-surface bg-[linear-gradient(to_bottom,var(--surface-2),var(--surface))] p-8 sm:p-14">
           <div className="relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
             <div className="flex flex-col gap-5">
               <Eyebrow>Privacy</Eyebrow>
-              <h2 className="text-title text-gradient text-4xl sm:text-5xl">Your code stays yours.</h2>
+              <h2 className="text-title text-gradient text-4xl sm:text-5xl">Your code <em>stays yours.</em></h2>
               <p className="max-w-md text-pretty leading-relaxed text-muted">
                 Trust is the feature underneath every other feature. These are commitments, written into our{" "}
                 <Link href="/legal/privacy" className="text-foreground underline underline-offset-4 hover:text-accent-text">
@@ -27,7 +26,6 @@ export function PrivacySection() {
                 </Link>
                 .
               </p>
-              <LockKeyholeIcon aria-hidden="true" className="mt-4 hidden size-24 text-border-strong lg:block" strokeWidth={1} />
             </div>
             <ul className="flex flex-col divide-y divide-border">
               {promises.map(({ icon: Icon, title, body }) => (

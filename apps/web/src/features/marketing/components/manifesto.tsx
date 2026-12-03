@@ -15,7 +15,7 @@ function Word({ word, progress, range }: { word: string; progress: MotionValue<n
   const opacity = useTransform(progress, range, [0.14, 1]);
   const clean = word.replace(/[.,]/g, "");
   return (
-    <motion.span style={{ opacity }} className={highlights.has(clean) ? "text-accent-text" : "text-foreground"}>
+    <motion.span style={{ opacity }} className={highlights.has(clean) ? "serif-accent text-accent-text" : "text-foreground"}>
       {word}{" "}
     </motion.span>
   );

@@ -138,6 +138,7 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
 
   --shadow-elevated: var(--shadow-elevated);
 
@@ -232,18 +233,58 @@
     text-transform: uppercase;
   }
 
-  /* Headline gradient: foreground fading into muted, never multicolor. */
+  /* Headlines are solid ink. Kept as class names so existing call sites stay valid. */
   .text-gradient {
-    background: linear-gradient(180deg, var(--foreground) 45%, color-mix(in oklch, var(--foreground) 72%, transparent));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--foreground);
   }
   .text-gold {
-    background: linear-gradient(100deg, var(--accent-text), var(--accent) 45%, color-mix(in oklch, var(--accent) 60%, var(--foreground)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--accent-text);
+  }
+
+  /*
+   * Editorial accent: one or two words per headline set in Instrument Serif italic.
+   * Write them as <em> inside a .text-display or .text-title heading, or use .serif-accent.
+   */
+  .text-display em,
+  .text-title em,
+  .serif-accent {
+    font-family: var(--font-instrument), ui-serif, Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-size: 1.08em;
+    line-height: 0.9;
+    padding-right: 0.04em;
+  }
+
+  /* Hairline frame with plus-shaped corner marks, the site's drafting-table motif. */
+  .frame-corners {
+    position: relative;
+  }
+  .frame-corners > .frame-mark {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    color: var(--faint);
+    pointer-events: none;
+  }
+  .frame-corners > .frame-mark::before,
+  .frame-corners > .frame-mark::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+  }
+  .frame-corners > .frame-mark::before {
+    left: 5px;
+    top: 0;
+    width: 1px;
+    height: 11px;
+  }
+  .frame-corners > .frame-mark::after {
+    top: 5px;
+    left: 0;
+    width: 11px;
+    height: 1px;
   }
 
   /* Faint engineering grid used behind sections. */

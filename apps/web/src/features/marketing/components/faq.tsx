@@ -4,20 +4,41 @@ import * as Accordion from "@radix-ui/react-accordion";
 import { PlusIcon } from "lucide-react";
 
 import { faqs } from "@/features/marketing/data/faqs";
+import { cn } from "@/lib/utils";
 
-export function Faq({ items = faqs }: { items?: { q: string; a: string }[] }) {
+/** Questions as separate cards (`cards`, the default) or as a ruled list (`list`). */
+export function Faq({ items = faqs, variant = "cards" }: { items?: { q: string; a: string }[]; variant?: "cards" | "list" }) {
+  const cards = variant === "cards";
   return (
-    <Accordion.Root type="single" collapsible className="flex flex-col divide-y divide-border border-y border-border">
+    <Accordion.Root
+      type="single"
+      collapsible
+      className={cn("flex flex-col", cards ? "gap-3" : "divide-y divide-border border-y border-border")}
+    >
       {items.map((item) => (
-        <Accordion.Item key={item.q} value={item.q}>
+        <Accordion.Item
+          key={item.q}
+          value={item.q}
+          className={cn(
+            cards &&
+              "rounded-2xl border border-border bg-surface transition-colors hover:border-border-strong data-[state=open]:border-border-strong data-[state=open]:bg-surface-2/60",
+          )}
+        >
           <Accordion.Header>
-            <Accordion.Trigger className="group flex w-full items-center justify-between gap-6 py-5 text-left text-[16px] font-medium tracking-tight text-foreground transition-colors hover:text-accent-text">
+            <Accordion.Trigger
+              className={cn(
+                "group flex w-full items-center justify-between gap-6 text-left text-[15.5px] font-medium tracking-tight text-foreground transition-colors",
+                cards ? "rounded-2xl px-5 py-5 sm:px-6" : "py-5 hover:text-accent-text",
+              )}
+            >
               {item.q}
-              <PlusIcon className="size-4 shrink-0 text-subtle transition-transform duration-300 group-data-[state=open]:rotate-45" />
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong text-subtle transition-[transform,color,border-color] duration-300 group-hover:text-foreground group-data-[state=open]:rotate-45 group-data-[state=open]:border-accent-line group-data-[state=open]:text-accent-text">
+                <PlusIcon className="size-3.5" />
+              </span>
             </Accordion.Trigger>
           </Accordion.Header>
           <Accordion.Content className="overflow-hidden data-[state=closed]:animate-[accordion-up_200ms_ease-out] data-[state=open]:animate-[accordion-down_250ms_ease-out]">
-            <p className="max-w-2xl pb-5 text-[15px] leading-relaxed text-muted">{item.a}</p>
+            <p className={cn("max-w-2xl pb-5 text-[15px] leading-relaxed text-muted", cards && "px-5 sm:px-6")}>{item.a}</p>
           </Accordion.Content>
         </Accordion.Item>
       ))}

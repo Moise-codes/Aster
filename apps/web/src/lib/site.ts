@@ -11,13 +11,17 @@ export const site = {
 } as const;
 
 export const nav = [
-  { label: "Features", href: "/#product" },
+  { label: "Product", href: "/#product" },
   { label: "Agent", href: "/#agent" },
   { label: "Pricing", href: "/pricing" },
   { label: "Roadmap", href: "/roadmap" },
   { label: "Changelog", href: "/changelog" },
   { label: "About", href: "/about" },
 ] as const;
+
+/** The header splits the links around the centered logo. */
+export const navLeft = nav.slice(0, 3);
+export const navRight = nav.slice(3);
 
 export const footerColumns = [
   {

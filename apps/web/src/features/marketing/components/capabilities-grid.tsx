@@ -148,10 +148,10 @@ function DevicesVisual() {
 
 export function CapabilitiesGrid() {
   return (
-    <section className="py-20 sm:py-28">
+    <section id="product" className="scroll-mt-20 py-20 sm:py-28">
       <Container>
         <Reveal>
-          <SectionHeading eyebrow="Capabilities" title="The little things, done right." />
+          <SectionHeading eyebrow="Capabilities" title={<>The little things, <em>done right.</em></>} />
         </Reveal>
         <Reveal delay={0.1} className="mt-14 grid gap-4 md:grid-cols-6">
           <Card

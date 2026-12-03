@@ -196,12 +196,12 @@ export function HowItWorks() {
   }, []);
 
   return (
-    <section id="how-it-works" className="relative scroll-mt-24 pb-8 pt-20 sm:pt-28">
+    <section id="agent" className="relative scroll-mt-24 pb-8 pt-20 sm:pt-28">
       <Container>
         <Reveal>
           <SectionHeading
             eyebrow="How it works"
-            title="Ask in plain words. Review before anything changes."
+            title={<>Ask in plain words. <em>Review</em> before anything changes.</>}
             description="Here is what happens after you hit enter."
           />
         </Reveal>

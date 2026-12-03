@@ -22,6 +22,15 @@ const jetbrains = localFont({
   display: "swap",
 });
 
+const instrument = localFont({
+  src: [
+    { path: "../../public/fonts/InstrumentSerif-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../../public/fonts/InstrumentSerif-Italic.ttf", weight: "400", style: "italic" },
+  ],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -47,7 +56,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${jetbrains.variable}`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${inter.variable} ${jetbrains.variable} ${instrument.variable}`}>
       <head>
         <ThemeScript />
       </head>

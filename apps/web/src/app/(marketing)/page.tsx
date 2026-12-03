@@ -1,35 +1,40 @@
+import Link from "next/link";
+
 import { Reveal } from "@/components/effects/reveal";
 import { Container, SectionHeading } from "@/components/ui/section";
 import { CapabilitiesGrid } from "@/features/marketing/components/capabilities-grid";
 import { ClosingCta } from "@/features/marketing/components/closing-cta";
+import { Comparison } from "@/features/marketing/components/comparison";
 import { CustomizeSection } from "@/features/marketing/components/customize-section";
 import { Faq } from "@/features/marketing/components/faq";
-import { FeatureRows } from "@/features/marketing/components/feature-rows";
-import { GlobeSection } from "@/features/marketing/components/globe-section";
 import { Hero } from "@/features/marketing/components/hero";
 import { HowItWorks } from "@/features/marketing/components/how-it-works";
+import { KigaliSection } from "@/features/marketing/components/kigali-section";
 import { Manifesto } from "@/features/marketing/components/manifesto";
+import { PeopleSection } from "@/features/marketing/components/people-section";
 import { PricingCards } from "@/features/marketing/components/pricing-cards";
 import { PrivacySection } from "@/features/marketing/components/privacy-section";
+import { StackStrip } from "@/features/marketing/components/stack-strip";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
+      <StackStrip />
       <Manifesto />
       <HowItWorks />
-      <FeatureRows />
+      <PeopleSection />
       <CapabilitiesGrid />
+      <Comparison />
       <CustomizeSection />
-      <GlobeSection />
+      <KigaliSection />
       <PrivacySection />
 
       <section className="py-20 sm:py-28">
         <Container>
           <Reveal>
             <SectionHeading
-              eyebrow="Pricing"
-              title="Free while we build it together."
+              title={<>Free while we <em>build it together.</em></>}
               description="The full editor and agent are free during early access. Pro and Team open at launch."
             />
           </Reveal>
@@ -40,16 +45,22 @@ export default function HomePage() {
       </section>
 
       <section className="py-20 sm:py-28">
-        <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <Container className="max-w-[860px]">
           <Reveal>
             <SectionHeading
-              align="left"
-              eyebrow="FAQ"
-              title="Questions, answered."
-              description="Can't find what you're looking for? Write to us, a person will reply."
+              title={<>Questions, <em>answered.</em></>}
+              description={
+                <>
+                  Can&apos;t find what you&apos;re looking for?{" "}
+                  <Link href="/contact" className="text-foreground underline underline-offset-4 hover:text-accent-text">
+                    Write to us
+                  </Link>
+                  , a person will reply.
+                </>
+              }
             />
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="mt-12">
             <Faq />
           </Reveal>
         </Container>
