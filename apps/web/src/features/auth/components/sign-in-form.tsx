@@ -10,15 +10,8 @@ import { Field, Input, isEmail } from "@/components/ui/field";
 import { SocialButtons } from "@/features/auth/components/social-buttons";
 import { PasswordInput } from "@/features/auth/components/password-input";
 import { ApiError, signIn } from "@/lib/api";
-import { useSession } from "@/stores/session";
-
-/** Messages for errors the OAuth callback reports in the URL. */
-function oauthError(code: string | null) {
-  if (!code) return "";
-  if (/account_not_linked/i.test(code)) return "That email already has an account. Sign in with your password, then connect the provider in Settings.";
-  if (/access_denied/i.test(code)) return "Sign-in was cancelled.";
-  return "We couldn't sign you in with that provider. Please try again.";
-}
+import { oauthErrorMessage } from "@/lib/oauth";
+import { useRedirectIfSignedIn, useSession } from "@/stores/session";
 
 export function SignInForm() {
   const router = useRouter();
@@ -28,8 +21,9 @@ export function SignInForm() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [pending, setPending] = useState(false);
-  const [formError, setFormError] = useState(() => oauthError(params.get("error")));
+  const [formError, setFormError] = useState(() => oauthErrorMessage(params.get("error")));
   const safeNext = params.get("next")?.startsWith("/") && !params.get("next")?.startsWith("//") ? params.get("next")! : "/dashboard";
+  useRedirectIfSignedIn(safeNext);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();

@@ -102,9 +102,12 @@ export async function signInWithProvider(provider: SocialProvider, next = "/dash
 
 /** Links a provider to the signed-in account, optionally asking for more access (GitHub repositories). */
 export async function linkProvider(provider: SocialProvider, next: string, scopes?: string[]) {
+  const origin = window.location.origin;
+  // Failures come back as `?error=` on this URL, so it carries no query or hash of its own.
+  const errorPath = new URL(next, origin).pathname;
   const data = await request<{ url?: string }>("/api/auth/link-social", {
     method: "POST",
-    body: json({ provider, callbackURL: window.location.origin + next, ...(scopes ? { scopes } : {}) }),
+    body: json({ provider, callbackURL: origin + next, errorCallbackURL: origin + errorPath, ...(scopes ? { scopes } : {}) }),
   });
   if (data.url) window.location.href = data.url;
 }

@@ -11,7 +11,7 @@ import { PasswordInput, passwordStrength } from "@/features/auth/components/pass
 import { SocialButtons } from "@/features/auth/components/social-buttons";
 import { ApiError, signUp } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { useSession } from "@/stores/session";
+import { useRedirectIfSignedIn, useSession } from "@/stores/session";
 
 type Errors = Partial<Record<"name" | "email" | "password" | "terms", string>>;
 
@@ -25,6 +25,7 @@ export function SignUpForm() {
   const [formError, setFormError] = useState("");
   const strength = passwordStrength(values.password);
   const waitlist = params.get("plan") === "pro";
+  useRedirectIfSignedIn("/dashboard");
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
