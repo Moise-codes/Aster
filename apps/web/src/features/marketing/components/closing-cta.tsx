@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Reveal } from "@/components/effects/reveal";
+import { ScrollGrow, ScrollZoom } from "@/components/effects/scroll-zoom";
+import { WordmarkRise } from "@/components/effects/wordmark-rise";
 import { Button } from "@/components/ui/button";
 import { CornerMarks } from "@/components/ui/frame";
 import { Container } from "@/components/ui/section";
@@ -16,15 +18,17 @@ export function ClosingCta() {
       <Container>
         <Reveal className="frame-corners">
           <CornerMarks />
-          <div className="relative isolate overflow-hidden rounded-[28px] border border-border-strong">
-            <Image
-              src={nightDesk}
-              alt=""
-              fill
-              sizes="(min-width: 1200px) 1150px, 100vw"
-              placeholder="blur"
-              className="-z-10 object-cover object-[50%_55%] opacity-60"
-            />
+          <ScrollGrow className="relative isolate overflow-hidden rounded-[28px] border border-border-strong">
+            <ScrollZoom className="-z-10" from={1.3}>
+              <Image
+                src={nightDesk}
+                alt=""
+                fill
+                sizes="(min-width: 1200px) 1150px, 100vw"
+                placeholder="blur"
+                className="object-cover object-[50%_55%] opacity-60"
+              />
+            </ScrollZoom>
             <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_100%,transparent_10%,var(--background)_75%)]" />
             <div className="absolute inset-0 -z-10 bg-background/40" />
 
@@ -50,15 +54,11 @@ export function ClosingCta() {
                 </Button>
               </div>
             </div>
-          </div>
+          </ScrollGrow>
         </Reveal>
       </Container>
 
-      <div aria-hidden="true" className="pointer-events-none mt-16 select-none overflow-hidden sm:mt-24">
-        <p className="translate-y-[18%] bg-[linear-gradient(to_bottom,color-mix(in_oklch,var(--foreground)_12%,transparent),transparent_85%)] bg-clip-text text-center text-[22vw] font-semibold leading-none tracking-[-0.07em] text-transparent">
-          umuhanga
-        </p>
-      </div>
+      <WordmarkRise text="umuhanga" />
     </section>
   );
 }

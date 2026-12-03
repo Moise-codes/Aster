@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { Reveal } from "@/components/effects/reveal";
 import { cn } from "@/lib/utils";
 
 export function Container({ className, ...props }: ComponentProps<"div">) {
@@ -32,7 +33,9 @@ export function SectionHeading({
         className,
       )}
     >
-      <h2 className="text-title text-gradient text-4xl sm:text-5xl">{title}</h2>
+      <Reveal variant="text">
+        <h2 className="text-title text-gradient text-4xl sm:text-5xl">{title}</h2>
+      </Reveal>
       {description && <p className="text-pretty text-base leading-relaxed text-muted sm:text-lg">{description}</p>}
     </div>
   );

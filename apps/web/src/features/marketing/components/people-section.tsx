@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { Reveal } from "@/components/effects/reveal";
+import { ScrollZoom } from "@/components/effects/scroll-zoom";
 import { Frame } from "@/components/ui/frame";
 import { Container } from "@/components/ui/section";
 
@@ -48,14 +49,16 @@ export function PeopleSection() {
           <Reveal className="relative">
             <Frame bordered={false} className="h-full">
               <figure className="relative h-full min-h-[340px] overflow-hidden rounded-[22px] border border-border sm:min-h-[460px]">
-                <Image
-                  src={pairProgramming}
-                  alt="Two engineers reviewing code together at a laptop"
-                  fill
-                  sizes="(min-width: 1024px) 680px, 100vw"
-                  placeholder="blur"
-                  className="object-cover object-[60%_40%] [filter:saturate(0.85)]"
-                />
+                <ScrollZoom>
+                  <Image
+                    src={pairProgramming}
+                    alt="Two engineers reviewing code together at a laptop"
+                    fill
+                    sizes="(min-width: 1024px) 680px, 100vw"
+                    placeholder="blur"
+                    className="object-cover object-[60%_40%] [filter:saturate(0.85)]"
+                  />
+                </ScrollZoom>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
                 <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-6 sm:p-8">
                   <p className="max-w-sm text-[15px] leading-relaxed text-white/90">
@@ -69,18 +72,20 @@ export function PeopleSection() {
 
           <div className="grid gap-4">
             <Reveal delay={0.08} className="relative min-h-[220px] overflow-hidden rounded-[22px] border border-border">
-              <Image
-                src={focusedDeveloper}
-                alt="An engineer working at a laptop"
-                fill
-                sizes="(min-width: 1024px) 460px, 100vw"
-                placeholder="blur"
-                className="object-cover object-[40%_30%] [filter:saturate(0.85)]"
-              />
+              <ScrollZoom from={1.25}>
+                <Image
+                  src={focusedDeveloper}
+                  alt="An engineer working at a laptop"
+                  fill
+                  sizes="(min-width: 1024px) 460px, 100vw"
+                  placeholder="blur"
+                  className="object-cover object-[40%_30%] [filter:saturate(0.85)]"
+                />
+              </ScrollZoom>
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             </Reveal>
             <Reveal delay={0.12} className="rounded-[22px] border border-border bg-surface">
-              <ol className="divide-y divide-border">
+              <Reveal as="ol" variant="stagger" className="divide-y divide-border [--stagger-step:110ms]">
                 {principles.map((p) => (
                   <li key={p.n} className="flex gap-5 p-5 sm:p-6">
                     <span className="font-mono text-[12px] text-accent-text">{p.n}</span>
@@ -90,7 +95,7 @@ export function PeopleSection() {
                     </div>
                   </li>
                 ))}
-              </ol>
+              </Reveal>
             </Reveal>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { ArrowRightIcon, DownloadIcon } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { Fragment, useRef, type CSSProperties } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CornerMarks } from "@/components/ui/frame";
@@ -20,10 +20,15 @@ import kigaliSunset from "../../../../public/images/kigali-sunset.jpg";
 export function Hero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "start 0.3"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 14, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.94, 1]);
-  const photoY = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -40, 0]);
+  // The window starts tilted back and enlarged, then straightens and settles as the page scrolls.
+  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "start 0.2"] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 38, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.08, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -70, 0]);
+  const glow = useTransform(scrollYProgress, [0, 1], [0.2, 1]);
+  // The photograph behind it eases back from a close crop.
+  const photoScale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.25, 1]);
+  const photoY = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -60, 0]);
 
   return (
     <section className="relative isolate overflow-hidden pt-28 sm:pt-32">
@@ -49,11 +54,24 @@ export function Hero() {
 
         <div className="frame-corners mt-9 px-4 py-6 sm:px-10 sm:py-8">
           <CornerMarks />
-          <h1
-            style={{ animationDelay: "80ms" }}
-            className="animate-fade-up text-display max-w-4xl text-[2.7rem] text-foreground sm:text-7xl lg:text-[5.6rem]"
-          >
-            The expert engineer <em className="text-accent-text">in your editor.</em>
+          <h1 className="text-display max-w-4xl text-[2.7rem] text-foreground sm:text-7xl lg:text-[5.6rem]">
+            {["The", "expert", "engineer"].map((word, i) => (
+              <Fragment key={word}>
+                <span className="word-rise" style={{ "--w": i } as CSSProperties}>
+                  {word}
+                </span>{" "}
+              </Fragment>
+            ))}
+            <em className="text-accent-text">
+              {["in", "your", "editor."].map((word, i) => (
+                <Fragment key={word}>
+                  <span className="word-rise" style={{ "--w": i + 3 } as CSSProperties}>
+                    {word}
+                  </span>
+                  {i < 2 ? " " : null}
+                </Fragment>
+              ))}
+            </em>
           </h1>
         </div>
 
@@ -87,6 +105,7 @@ export function Hero() {
       <div ref={stageRef} className="relative mt-16 sm:mt-20">
         {/* The photograph sits behind the lower half of the window and fades into the page. */}
         <motion.div style={{ y: photoY }} aria-hidden="true" className="absolute inset-x-0 top-[38%] bottom-0 -z-10 overflow-hidden">
+          <motion.div style={{ scale: photoScale }} className="absolute inset-0 will-change-transform">
           <Image
             src={kigaliSunset}
             alt=""
@@ -96,13 +115,20 @@ export function Hero() {
             placeholder="blur"
             className="object-cover object-[50%_62%] opacity-90 [filter:saturate(0.9)_contrast(1.05)]"
           />
+          </motion.div>
           <div className="absolute inset-0 bg-gradient-to-b from-background via-background/20 to-background" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,var(--background)_95%)]" />
         </motion.div>
 
-        <div className="px-3 [perspective:1600px] sm:px-6">
-          <motion.div style={{ rotateX, scale, transformOrigin: "50% 0%" }} className="mx-auto max-w-[1120px]">
-            <div className="rounded-[20px] border border-border-strong bg-surface/40 p-1.5 shadow-[0_40px_120px_-30px_oklch(0_0_0/0.75)] backdrop-blur-sm sm:p-2">
+        <div className="px-3 [perspective:1200px] sm:px-6">
+          <motion.div style={{ rotateX, scale, y, transformOrigin: "50% 100%" }} className="relative mx-auto max-w-[1120px] will-change-transform">
+            {/* A gold rim light that brightens as the window comes upright. */}
+            <motion.div
+              aria-hidden="true"
+              style={{ opacity: glow }}
+              className="absolute -inset-px rounded-[21px] bg-[linear-gradient(180deg,var(--accent-line),transparent_35%)]"
+            />
+            <div className="relative rounded-[20px] border border-border-strong bg-surface/40 p-1.5 shadow-[0_40px_120px_-30px_oklch(0_0_0/0.75)] backdrop-blur-sm sm:p-2">
               <ProductWindow />
             </div>
           </motion.div>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 import { Reveal } from "@/components/effects/reveal";
+import { ScrollZoom } from "@/components/effects/scroll-zoom";
 import { CornerMarks } from "@/components/ui/frame";
 import { Container, SectionHeading } from "@/components/ui/section";
 import { CtaBand } from "@/features/marketing/components/cta-band";
@@ -50,14 +51,16 @@ export default function AboutPage() {
           <Reveal className="frame-corners">
             <CornerMarks />
             <figure className="relative h-full min-h-[380px] overflow-hidden rounded-[24px] border border-border">
-              <Image
-                src={kigaliSunset}
-                alt="Kigali's skyline at sunset"
-                fill
-                sizes="(min-width: 1024px) 600px, 100vw"
-                placeholder="blur"
-                className="object-cover object-[55%_60%]"
-              />
+              <ScrollZoom>
+                <Image
+                  src={kigaliSunset}
+                  alt="Kigali's skyline at sunset"
+                  fill
+                  sizes="(min-width: 1024px) 600px, 100vw"
+                  placeholder="blur"
+                  className="object-cover object-[55%_60%]"
+                />
+              </ScrollZoom>
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
               <figcaption className="absolute inset-x-0 bottom-0 p-7 sm:p-9">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">u·mu·ha·nga, Kinyarwanda</p>

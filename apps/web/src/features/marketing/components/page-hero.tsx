@@ -32,10 +32,10 @@ export function PageHero({
       <Container className="flex flex-col items-center text-center">
         <Reveal className="flex flex-col items-center gap-6">
           {eyebrow && <SectionLabel>{eyebrow}</SectionLabel>}
-          <div className="frame-corners px-4 py-4 sm:px-8 sm:py-6">
+          <Reveal variant="text" delay={0.1} className="frame-corners px-4 py-4 sm:px-8 sm:py-6">
             <CornerMarks />
             <h1 className="text-display max-w-3xl text-[2.6rem] text-foreground sm:text-7xl">{title}</h1>
-          </div>
+          </Reveal>
           {description && <p className="max-w-xl text-pretty text-base leading-relaxed text-muted sm:text-lg">{description}</p>}
           {children}
         </Reveal>

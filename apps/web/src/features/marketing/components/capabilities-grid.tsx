@@ -153,7 +153,7 @@ export function CapabilitiesGrid() {
         <Reveal>
           <SectionHeading eyebrow="Capabilities" title={<>The little things, <em>done right.</em></>} />
         </Reveal>
-        <Reveal delay={0.1} className="mt-14 grid gap-4 md:grid-cols-6">
+        <Reveal variant="stagger" className="mt-14 grid gap-4 [--stagger-step:90ms] md:grid-cols-6">
           <Card
             className="md:col-span-4"
             title="Built for the keyboard"

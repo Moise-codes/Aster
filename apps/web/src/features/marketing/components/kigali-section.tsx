@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { Reveal } from "@/components/effects/reveal";
+import { ScrollZoom } from "@/components/effects/scroll-zoom";
 import { CornerMarks } from "@/components/ui/frame";
 import { Container } from "@/components/ui/section";
 
@@ -20,14 +21,16 @@ export function KigaliSection() {
         <Reveal className="frame-corners relative">
           <CornerMarks />
           <div className="relative isolate overflow-hidden rounded-[28px] border border-border">
-            <Image
-              src={kigaliHills}
-              alt="Rooftops of Nyamirambo, Kigali, rolling out across green hills"
-              fill
-              sizes="(min-width: 1200px) 1150px, 100vw"
-              placeholder="blur"
-              className="-z-10 object-cover object-[50%_45%] [filter:saturate(0.9)]"
-            />
+            <ScrollZoom className="-z-10" from={1.22} drift={60}>
+              <Image
+                src={kigaliHills}
+                alt="Rooftops of Nyamirambo, Kigali, rolling out across green hills"
+                fill
+                sizes="(min-width: 1200px) 1150px, 100vw"
+                placeholder="blur"
+                className="object-cover object-[50%_45%] [filter:saturate(0.9)]"
+              />
+            </ScrollZoom>
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
 
             <div className="flex min-h-[520px] flex-col justify-between gap-16 p-7 sm:p-12 lg:min-h-[600px] lg:p-16">

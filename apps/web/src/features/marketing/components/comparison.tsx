@@ -51,7 +51,7 @@ export function Comparison() {
                   <th scope="col">Completion tools</th>
                 </tr>
               </thead>
-              <tbody>
+              <Reveal as="tbody" variant="stagger" className="[--stagger-step:80ms]">
                 {rows.map(([ours, theirs]) => (
                   <tr key={ours} className="border-b border-border last:border-b-0">
                     <td className="bg-accent-soft/40 px-5 py-4 align-top sm:px-7">
@@ -68,7 +68,7 @@ export function Comparison() {
                     </td>
                   </tr>
                 ))}
-              </tbody>
+              </Reveal>
             </table>
           </div>
         </Reveal>

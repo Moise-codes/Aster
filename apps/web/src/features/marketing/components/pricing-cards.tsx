@@ -4,6 +4,7 @@ import { CheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Reveal } from "@/components/effects/reveal";
 import { Button } from "@/components/ui/button";
 import { plans } from "@/features/marketing/data/pricing";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,7 @@ export function PricingCards({ className }: { className?: string }) {
         ))}
       </div>
 
-      <div className="grid w-full gap-4 lg:grid-cols-3">
+      <Reveal variant="stagger" className="grid w-full gap-4 [--stagger-step:110ms] lg:grid-cols-3">
         {plans.map((plan) => {
           const price = yearly ? plan.price.yearly : plan.price.monthly;
           return (
@@ -79,7 +80,7 @@ export function PricingCards({ className }: { className?: string }) {
             </div>
           );
         })}
-      </div>
+      </Reveal>
     </div>
   );
 }

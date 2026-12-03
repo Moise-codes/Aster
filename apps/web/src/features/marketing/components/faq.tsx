@@ -3,17 +3,20 @@
 import * as Accordion from "@radix-ui/react-accordion";
 import { PlusIcon } from "lucide-react";
 
+import { useRevealOnView } from "@/components/effects/reveal";
 import { faqs } from "@/features/marketing/data/faqs";
 import { cn } from "@/lib/utils";
 
 /** Questions as separate cards (`cards`, the default) or as a ruled list (`list`). */
 export function Faq({ items = faqs, variant = "cards" }: { items?: { q: string; a: string }[]; variant?: "cards" | "list" }) {
   const cards = variant === "cards";
+  const ref = useRevealOnView<HTMLDivElement>();
   return (
     <Accordion.Root
+      ref={ref}
       type="single"
       collapsible
-      className={cn("flex flex-col", cards ? "gap-3" : "divide-y divide-border border-y border-border")}
+      className={cn("stagger flex flex-col", cards ? "gap-3" : "divide-y divide-border border-y border-border")}
     >
       {items.map((item) => (
         <Accordion.Item
