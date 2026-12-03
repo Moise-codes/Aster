@@ -1,14 +1,14 @@
 "use client";
 
 import { LoaderIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { ApiError, signInWithProvider, type SocialProvider } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 function GitHubMark() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] fill-current">
       <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
     </svg>
   );
@@ -16,7 +16,7 @@ function GitHubMark() {
 
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]">
       <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.63h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.16 3.57-8.8Z" />
       <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.3v3.1A12 12 0 0 0 12 24Z" />
       <path fill="#FBBC05" d="M5.29 14.29a7.2 7.2 0 0 1 0-4.58v-3.1H1.3a12 12 0 0 0 0 10.78l3.99-3.1Z" />
@@ -25,10 +25,33 @@ function GoogleMark() {
   );
 }
 
+// Google first: it's the option most people reach for.
 const providers: { id: SocialProvider; name: string; icon: () => React.JSX.Element }[] = [
-  { id: "github", name: "GitHub", icon: GitHubMark },
   { id: "google", name: "Google", icon: GoogleMark },
+  { id: "github", name: "GitHub", icon: GitHubMark },
 ];
+
+/** Remembers which provider this browser used last, so returning people find it at a glance. */
+const LAST_USED_KEY = "umuhanga:last-provider";
+
+function readLastUsed(): SocialProvider | null {
+  try {
+    const value = localStorage.getItem(LAST_USED_KEY);
+    return value === "google" || value === "github" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLastUsed(provider: SocialProvider) {
+  try {
+    localStorage.setItem(LAST_USED_KEY, provider);
+  } catch {
+    /* storage can be blocked; the badge is only a convenience */
+  }
+}
+
+const noSubscription = () => () => {};
 
 /** Why a social sign-in couldn't start, in words people can act on. */
 function startError(error: unknown, name: string) {
@@ -41,17 +64,20 @@ function startError(error: unknown, name: string) {
 }
 
 /**
- * Google and GitHub buttons, always shown so people know they can use them.
+ * Full-width "Continue with Google / GitHub" buttons, always shown so people know they can use them.
  * If the server hasn't configured a provider, clicking it explains that instead.
  */
 export function SocialButtons({ className, next = "/dashboard", withDivider = true }: { className?: string; next?: string; withDivider?: boolean }) {
   const [pending, setPending] = useState<SocialProvider | null>(null);
+  // Null on the server and during hydration, so both renders match; the stored value after that.
+  const lastUsed = useSyncExternalStore(noSubscription, readLastUsed, () => null);
   const [error, setError] = useState("");
 
   const start = async (provider: SocialProvider, name: string) => {
     setPending(provider);
     setError("");
     try {
+      rememberLastUsed(provider);
       await signInWithProvider(provider, next);
     } catch (e) {
       setPending(null);
@@ -60,33 +86,55 @@ export function SocialButtons({ className, next = "/dashboard", withDivider = tr
   };
 
   return (
-    <>
-      <div className={cn("grid grid-cols-1 gap-2 sm:grid-cols-2", className)}>
-        {providers.map(({ id, name, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            disabled={pending !== null}
-            onClick={() => void start(id, name)}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface-2/60 text-[13.5px] text-foreground transition-colors hover:bg-surface-3 disabled:opacity-60"
-          >
-            {pending === id ? <LoaderIcon className="size-4 animate-spin" /> : <Icon />}
-            Continue with {name}
-          </button>
-        ))}
+    <div className={cn("flex flex-col gap-5", className)}>
+      <div className="flex flex-col gap-2.5">
+        {providers.map(({ id, name, icon: Icon }) => {
+          const busy = pending === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              disabled={pending !== null}
+              aria-busy={busy}
+              onClick={() => void start(id, name)}
+              className={cn(
+                "group relative flex h-12 w-full items-center justify-center rounded-xl border border-border-strong bg-surface-2/60 px-12 text-[14px] font-medium text-foreground",
+                "shadow-[inset_0_1px_0_0_oklch(1_0_0/0.05),0_1px_2px_0_oklch(0_0_0/0.12)] outline-none",
+                "transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out",
+                "hover:border-[color-mix(in_oklch,var(--foreground)_24%,transparent)] hover:bg-surface-3",
+                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60",
+              )}
+            >
+              <span className="absolute left-4 flex size-5 items-center justify-center" aria-hidden="true">
+                {busy ? <LoaderIcon className="size-4 animate-spin text-muted" /> : <Icon />}
+              </span>
+              {busy ? `Opening ${name}…` : `Continue with ${name}`}
+              {lastUsed === id && !busy && (
+                <span className="absolute right-3 rounded-full border border-accent-line bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">
+                  Last used
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
-      {error && <p role="alert" className="-mt-3 text-[13px] text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[13px] text-danger">
+          {error}
+        </p>
+      )}
       {withDivider && <OrDivider />}
-    </>
+    </div>
   );
 }
 
 export function OrDivider() {
   return (
-    <div className="flex items-center gap-3 text-xs text-subtle">
-      <span className="h-px flex-1 bg-border" />
-      or with email
-      <span className="h-px flex-1 bg-border" />
+    <div className="flex items-center gap-4 text-[11.5px] font-medium uppercase tracking-[0.08em] text-subtle">
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-border" />
+      or continue with email
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-border" />
     </div>
   );
 }
