@@ -4,7 +4,8 @@ import { defineConfig } from "drizzle-kit";
 
 // One .env at the repository root configures the API and the database tooling.
 try {
-  process.loadEnvFile(path.resolve(__dirname, "../../.env"));
+  // npm runs workspace scripts from packages/db, so the root .env is two levels up.
+  process.loadEnvFile(path.resolve(process.cwd(), "../../.env"));
 } catch {
   /* variables may come from the environment instead */
 }
