@@ -3,9 +3,8 @@
 import { LoaderIcon } from "lucide-react";
 import { useState } from "react";
 
-import { signInWithProvider, type SocialProvider } from "@/lib/api";
+import { ApiError, signInWithProvider, type SocialProvider } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { useServerConfig } from "@/stores/config";
 
 function GitHubMark() {
   return (
@@ -31,34 +30,44 @@ const providers: { id: SocialProvider; name: string; icon: () => React.JSX.Eleme
   { id: "google", name: "Google", icon: GoogleMark },
 ];
 
-/** Shows only the providers this server has configured; renders nothing when there are none. */
+/** Why a social sign-in couldn't start, in words people can act on. */
+function startError(error: unknown, name: string) {
+  if (error instanceof ApiError) {
+    if (error.status === 404 || /provider_not_found/i.test(error.code)) return `${name} sign-in isn't set up on this server yet. Use your email for now.`;
+    if (error.status === 0 || error.status >= 500) return "Can't reach Umuhanga right now. Check your connection and try again.";
+    if (error.message) return error.message;
+  }
+  return `Couldn't start ${name} sign-in. Please try again.`;
+}
+
+/**
+ * Google and GitHub buttons, always shown so people know they can use them.
+ * If the server hasn't configured a provider, clicking it explains that instead.
+ */
 export function SocialButtons({ className, next = "/dashboard", withDivider = true }: { className?: string; next?: string; withDivider?: boolean }) {
-  const config = useServerConfig();
   const [pending, setPending] = useState<SocialProvider | null>(null);
   const [error, setError] = useState("");
-  const enabled = providers.filter((p) => config?.providers[p.id]);
-  if (!enabled.length) return null;
 
-  const start = async (provider: SocialProvider) => {
+  const start = async (provider: SocialProvider, name: string) => {
     setPending(provider);
     setError("");
     try {
       await signInWithProvider(provider, next);
-    } catch {
+    } catch (e) {
       setPending(null);
-      setError("Couldn't reach the sign-in provider. Please try again.");
+      setError(startError(e, name));
     }
   };
 
   return (
     <>
-      <div className={cn("grid gap-2", enabled.length > 1 ? "grid-cols-2" : "grid-cols-1", className)}>
-        {enabled.map(({ id, name, icon: Icon }) => (
+      <div className={cn("grid grid-cols-1 gap-2 sm:grid-cols-2", className)}>
+        {providers.map(({ id, name, icon: Icon }) => (
           <button
             key={id}
             type="button"
             disabled={pending !== null}
-            onClick={() => void start(id)}
+            onClick={() => void start(id, name)}
             className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface-2/60 text-[13.5px] text-foreground transition-colors hover:bg-surface-3 disabled:opacity-60"
           >
             {pending === id ? <LoaderIcon className="size-4 animate-spin" /> : <Icon />}

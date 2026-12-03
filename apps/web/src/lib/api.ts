@@ -97,7 +97,8 @@ export async function signInWithProvider(provider: SocialProvider, next = "/dash
     method: "POST",
     body: json({ provider, callbackURL: origin + next, newUserCallbackURL: `${origin}/dashboard?welcome=1`, errorCallbackURL: `${origin}/sign-in` }),
   });
-  if (data.url) window.location.href = data.url;
+  if (!data?.url) throw new ApiError(502, "no_redirect", "The sign-in provider didn't respond. Please try again.");
+  window.location.href = data.url;
 }
 
 /** Links a provider to the signed-in account, optionally asking for more access (GitHub repositories). */
