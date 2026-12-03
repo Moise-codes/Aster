@@ -1,9 +1,9 @@
 "use client";
 
+import type { TemplateId } from "@umuhanga/shared";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
 
-import { templates, type TemplateId } from "@/features/projects/templates";
+import { projectsApi } from "@/lib/api";
 
 export type Project = {
   id: string;
@@ -11,61 +11,113 @@ export type Project = {
   template: TemplateId;
   createdAt: number;
   updatedAt: number;
-  /** Flat map of file path to contents. Folders are implied by paths. */
-  files: Record<string, string>;
+  fileCount: number;
+  /** Present once the project has been opened. */
+  files?: Record<string, string>;
 };
+
+type SaveState = "saved" | "saving" | "error";
 
 type ProjectsState = {
   projects: Project[];
-  create: (name: string, template: TemplateId) => Project;
-  rename: (id: string, name: string) => void;
-  remove: (id: string) => void;
+  status: "idle" | "loading" | "ready" | "error";
+  saveState: SaveState;
+  load: () => Promise<void>;
+  open: (id: string) => Promise<Project | null>;
+  create: (name: string, template: TemplateId) => Promise<Project>;
+  rename: (id: string, name: string) => Promise<void>;
+  remove: (id: string) => Promise<void>;
   writeFile: (id: string, path: string, content: string) => void;
-  deleteFile: (id: string, path: string) => void;
+  deleteFile: (id: string, path: string) => Promise<void>;
 };
 
-const newId = () => Math.random().toString(36).slice(2, 10);
+const toProject = (p: { id: string; name: string; template: TemplateId; createdAt: string; updatedAt: string; fileCount: number }): Project => ({
+  ...p,
+  createdAt: Date.parse(p.createdAt),
+  updatedAt: Date.parse(p.updatedAt),
+});
 
-const seed = (): Project[] => {
-  const now = Date.now();
-  return [
-    { id: "demo-store", name: "kigali-store", template: "nextjs", createdAt: now - 864e5 * 6, updatedAt: now - 36e5 * 3, files: { ...templates[1].files } },
-    { id: "demo-greeter", name: "greeter-py", template: "python", createdAt: now - 864e5 * 12, updatedAt: now - 864e5 * 2, files: { ...templates[2].files } },
-  ];
-};
+/** Pending saves, keyed by project and path, so typing doesn't send a request per keystroke. */
+const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const SAVE_DELAY = 700;
 
-/** Preview project storage in localStorage; replaced by the database in Phase 4. */
-export const useProjects = create<ProjectsState>()(
-  persist(
-    (set, get) => ({
-      projects: seed(),
-      create: (name, template) => {
-        const now = Date.now();
-        const files = { ...(templates.find((t) => t.id === template)?.files ?? {}) };
-        const project: Project = { id: newId(), name, template, createdAt: now, updatedAt: now, files };
-        set({ projects: [project, ...get().projects] });
+export const useProjects = create<ProjectsState>()((set, get) => {
+  const patch = (id: string, fn: (p: Project) => Project) =>
+    set({ projects: get().projects.map((p) => (p.id === id ? fn(p) : p)) });
+
+  return {
+    projects: [],
+    status: "idle",
+    saveState: "saved",
+
+    load: async () => {
+      set({ status: get().projects.length ? "ready" : "loading" });
+      try {
+        const list = (await projectsApi.list()).map(toProject);
+        // Keep already-loaded file contents for projects we have open.
+        const known = new Map(get().projects.map((p) => [p.id, p.files]));
+        set({ projects: list.map((p) => ({ ...p, files: known.get(p.id) })), status: "ready" });
+      } catch {
+        set({ status: "error" });
+      }
+    },
+
+    open: async (id) => {
+      try {
+        const detail = await projectsApi.get(id);
+        const project = { ...toProject(detail), files: detail.files };
+        const exists = get().projects.some((p) => p.id === id);
+        set({ projects: exists ? get().projects.map((p) => (p.id === id ? project : p)) : [project, ...get().projects] });
         return project;
-      },
-      rename: (id, name) =>
-        set({ projects: get().projects.map((p) => (p.id === id ? { ...p, name, updatedAt: Date.now() } : p)) }),
-      remove: (id) => set({ projects: get().projects.filter((p) => p.id !== id) }),
-      writeFile: (id, path, content) =>
-        set({
-          projects: get().projects.map((p) =>
-            p.id === id ? { ...p, files: { ...p.files, [path]: content }, updatedAt: Date.now() } : p,
-          ),
-        }),
-      deleteFile: (id, path) =>
-        set({
-          projects: get().projects.map((p) => {
-            if (p.id !== id) return p;
-            const files = Object.fromEntries(
-              Object.entries(p.files).filter(([f]) => f !== path && !f.startsWith(path + "/")),
-            );
-            return { ...p, files, updatedAt: Date.now() };
-          }),
-        }),
-    }),
-    { name: "umuhanga-projects", storage: createJSONStorage(() => localStorage) },
-  ),
-);
+      } catch {
+        return null;
+      }
+    },
+
+    create: async (name, template) => {
+      const project = toProject(await projectsApi.create(name, template));
+      set({ projects: [project, ...get().projects] });
+      return project;
+    },
+
+    rename: async (id, name) => {
+      await projectsApi.rename(id, name);
+      patch(id, (p) => ({ ...p, name, updatedAt: Date.now() }));
+    },
+
+    remove: async (id) => {
+      await projectsApi.remove(id);
+      set({ projects: get().projects.filter((p) => p.id !== id) });
+    },
+
+    writeFile: (id, path, content) => {
+      patch(id, (p) => ({ ...p, files: { ...(p.files ?? {}), [path]: content }, updatedAt: Date.now() }));
+      const key = `${id}:${path}`;
+      clearTimeout(timers.get(key));
+      set({ saveState: "saving" });
+      timers.set(
+        key,
+        setTimeout(async () => {
+          timers.delete(key);
+          try {
+            await projectsApi.writeFile(id, path, content);
+            if (timers.size === 0) set({ saveState: "saved" });
+          } catch {
+            set({ saveState: "error" });
+          }
+        }, SAVE_DELAY),
+      );
+    },
+
+    deleteFile: async (id, path) => {
+      patch(id, (p) => ({
+        ...p,
+        files: Object.fromEntries(Object.entries(p.files ?? {}).filter(([f]) => f !== path && !f.startsWith(path + "/"))),
+      }));
+      await projectsApi.deleteFile(id, path);
+    },
+  };
+});
+
+/** A project whose files have been loaded; the workbench only ever receives these. */
+export type OpenProject = Project & { files: Record<string, string> };

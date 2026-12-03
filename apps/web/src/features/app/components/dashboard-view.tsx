@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -38,13 +38,13 @@ function ProjectCard({ project }: { project: Project }) {
   const [confirming, setConfirming] = useState(false);
   const [name, setName] = useState(project.name);
   const template = templates.find((t) => t.id === project.template);
-  const fileCount = Object.keys(project.files).length;
+  const fileCount = project.fileCount;
 
   return (
     <div className="group relative flex flex-col rounded-2xl border border-border bg-surface transition-colors hover:border-border-strong">
       <Link href={`/projects/${project.id}`} className="absolute inset-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Open ${project.name}`} />
       <div className="relative h-28 overflow-hidden rounded-t-2xl border-b border-border bg-surface-2/60 p-4 font-mono text-[10.5px] leading-[18px] text-faint">
-        {Object.keys(project.files).slice(0, 5).map((f) => (
+        {(template ? Object.keys(template.files) : []).slice(0, 5).map((f) => (
           <div key={f} className="truncate">
             <span className="text-subtle">›</span> {f}
           </div>
@@ -58,7 +58,8 @@ function ProjectCard({ project }: { project: Project }) {
               className="relative z-10"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (name.trim()) rename(project.id, name.trim());
+                const next = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+                if (next && next !== project.name) void rename(project.id, next).catch(() => setName(project.name));
                 setRenaming(false);
               }}
             >
@@ -100,7 +101,7 @@ function ProjectCard({ project }: { project: Project }) {
               <Dialog.Close asChild>
                 <Button variant="ghost">Cancel</Button>
               </Dialog.Close>
-              <Button className="bg-danger text-white shadow-none hover:bg-danger/90" onClick={() => remove(project.id)}>
+              <Button className="bg-danger text-white shadow-none hover:bg-danger/90" onClick={() => void remove(project.id)}>
                 Delete project
               </Button>
             </div>
@@ -114,6 +115,12 @@ function ProjectCard({ project }: { project: Project }) {
 export function DashboardView() {
   const user = useSession((s) => s.user);
   const projects = useProjects((s) => s.projects);
+  const status = useProjects((s) => s.status);
+  const load = useProjects((s) => s.load);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
   const params = useSearchParams();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"recent" | "name">("recent");
@@ -178,7 +185,18 @@ export function DashboardView() {
         </div>
       </div>
 
-      {visible.length ? (
+      {status === "loading" && !projects.length ? (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-[196px] animate-pulse rounded-2xl border border-border bg-surface" />
+          ))}
+        </div>
+      ) : status === "error" ? (
+        <div className="mt-6 rounded-2xl border border-danger/30 bg-danger/10 p-6 text-sm text-foreground">
+          We couldn&apos;t load your projects.{" "}
+          <button onClick={() => void load()} className="underline underline-offset-4">Try again</button>
+        </div>
+      ) : visible.length ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p) => (
             <ProjectCard key={p.id} project={p} />

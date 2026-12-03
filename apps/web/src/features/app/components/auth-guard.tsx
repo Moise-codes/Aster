@@ -9,7 +9,12 @@ import { useSession, useSessionHydrated } from "@/stores/session";
 /** Sends signed-out visitors to /sign-in. Server-side checks replace this in Phase 3. */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const user = useSession((s) => s.user);
+  const load = useSession((s) => s.load);
   const hydrated = useSessionHydrated();
+
+  useEffect(() => {
+    void load();
+  }, [load]);
   const router = useRouter();
   const pathname = usePathname();
 

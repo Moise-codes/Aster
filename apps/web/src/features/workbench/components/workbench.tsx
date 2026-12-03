@@ -29,7 +29,7 @@ import { useWorkbench, type SideView } from "@/features/workbench/store";
 import { editorThemes } from "@/lib/editor-themes";
 import { cn } from "@/lib/utils";
 import { usePreferences } from "@/stores/preferences";
-import { useProjects, type Project } from "@/stores/projects";
+import { useProjects, type OpenProject as Project } from "@/stores/projects";
 
 function Handle({ vertical = false }: { vertical?: boolean }) {
   return (
@@ -97,6 +97,7 @@ export function Workbench({ project }: { project: Project }) {
   const wb = useWorkbench();
   const prefs = usePreferences();
   const writeFile = useProjects((s) => s.writeFile);
+  const saveState = useProjects((s) => s.saveState);
   const [savedFlash, setSavedFlash] = useState(false);
   const theme = editorThemes[prefs.editorTheme] ?? editorThemes.dark;
 
@@ -335,8 +336,12 @@ export function Workbench({ project }: { project: Project }) {
           <GitBranchIcon className="size-3" /> main
         </span>
         <span className="flex items-center gap-1">
-          {savedFlash ? <CheckIcon className="size-3 text-success" /> : <span className="size-1.5 rounded-full bg-success" />}
-          {savedFlash ? "Saved" : "Saved locally"}
+          {savedFlash ? (
+            <CheckIcon className="size-3 text-success" />
+          ) : (
+            <span className={cn("size-1.5 rounded-full", saveState === "error" ? "bg-danger" : saveState === "saving" ? "animate-pulse bg-accent" : "bg-success")} />
+          )}
+          {saveState === "error" ? "Couldn't save" : saveState === "saving" ? "Saving…" : "Saved"}
         </span>
         <span className="ml-auto hidden sm:inline">{theme.name}</span>
         {wb.active && (

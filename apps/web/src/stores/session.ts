@@ -1,36 +1,33 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
 
-import type { SessionUser } from "@/lib/preview-api";
+import { getSession, type SessionUser } from "@/lib/api";
 
 type SessionState = {
   user: SessionUser | null;
+  status: "idle" | "loading" | "ready";
   setUser: (user: SessionUser | null) => void;
+  /** Asks the server who is signed in. Safe to call repeatedly. */
+  load: () => Promise<void>;
 };
 
-/** Preview session kept in localStorage until real auth lands in Phase 3. */
-export const useSession = create<SessionState>()(
-  persist(
-    (set) => ({
-      user: null,
-      setUser: (user) => set({ user }),
-    }),
-    {
-      name: "umuhanga-session",
-      storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ user: s.user }),
-    },
-  ),
-);
+export const useSession = create<SessionState>()((set, get) => ({
+  user: null,
+  status: "idle",
+  setUser: (user) => set({ user, status: "ready" }),
+  load: async () => {
+    if (get().status === "loading") return;
+    set({ status: "loading" });
+    try {
+      set({ user: await getSession(), status: "ready" });
+    } catch {
+      set({ user: null, status: "ready" });
+    }
+  },
+}));
 
-/** True once the persisted session has been read from storage on the client. */
+/** True once the server has answered who the current user is. */
 export function useSessionHydrated() {
-  return useSyncExternalStore(
-    (onChange) => useSession.persist.onFinishHydration(onChange),
-    () => useSession.persist.hasHydrated(),
-    () => false,
-  );
+  return useSession((s) => s.status === "ready");
 }

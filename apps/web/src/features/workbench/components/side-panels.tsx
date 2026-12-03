@@ -18,7 +18,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { buildTree, isValidPath, type TreeNode } from "@/features/workbench/lib/files";
 import { useWorkbench } from "@/features/workbench/store";
 import { cn } from "@/lib/utils";
-import { useProjects, type Project } from "@/stores/projects";
+import { useProjects, type OpenProject as Project } from "@/stores/projects";
 
 function PanelHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (

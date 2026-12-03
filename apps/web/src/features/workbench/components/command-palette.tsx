@@ -20,7 +20,7 @@ import { Kbd } from "@/components/ui/badge";
 import { editorThemes, type EditorThemeId } from "@/lib/editor-themes";
 import { useWorkbench } from "@/features/workbench/store";
 import { usePreferences } from "@/stores/preferences";
-import type { Project } from "@/stores/projects";
+import type { OpenProject as Project } from "@/stores/projects";
 
 const item =
   "flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-muted aria-selected:bg-surface-3 aria-selected:text-foreground [&_svg]:size-4 [&_svg]:shrink-0";

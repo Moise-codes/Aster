@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, Input, isEmail } from "@/components/ui/field";
-import { requestPasswordReset } from "@/lib/preview-api";
+import { requestPasswordReset } from "@/lib/api";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -21,7 +21,11 @@ export function ForgotPasswordForm() {
     }
     setError("");
     setState("sending");
-    await requestPasswordReset({ email });
+    try {
+      await requestPasswordReset({ email });
+    } catch {
+      /* Same message either way, so we never reveal which emails have accounts. */
+    }
     setState("sent");
   };
 

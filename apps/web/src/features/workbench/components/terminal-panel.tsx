@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { useWorkbench } from "@/features/workbench/store";
 import { cn } from "@/lib/utils";
-import type { Project } from "@/stores/projects";
+import type { OpenProject as Project } from "@/stores/projects";
 
 type Line = { kind: "in" | "out" | "err" | "muted"; text: string };
 

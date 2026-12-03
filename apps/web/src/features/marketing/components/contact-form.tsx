@@ -6,7 +6,8 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea, isEmail } from "@/components/ui/field";
-import { sendContactMessage } from "@/lib/preview-api";
+import { ApiError, sendContactMessage } from "@/lib/api";
+import type { ContactInput } from "@umuhanga/shared";
 
 const topics = [
   { value: "general", label: "General question" },
@@ -37,8 +38,13 @@ export function ContactForm() {
     setErrors(next);
     if (Object.keys(next).length) return;
     setState("sending");
-    await sendContactMessage(values);
-    setState("sent");
+    try {
+      await sendContactMessage(values as ContactInput);
+      setState("sent");
+    } catch (error) {
+      setState("idle");
+      setErrors({ message: error instanceof ApiError ? error.message : "Couldn't send your message. Please try again." });
+    }
   };
 
   if (state === "sent") {

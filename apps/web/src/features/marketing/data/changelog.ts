@@ -9,6 +9,19 @@ export type Release = {
 /** Only work that actually exists goes here. Newest first. */
 export const releases: Release[] = [
   {
+    version: "0.3.0",
+    date: "2026-12-03",
+    title: "Real accounts, saved projects and the agent",
+    summary: "The app now runs on its own backend: accounts, projects and files are stored in a database, and the agent works on your real code.",
+    changes: [
+      { type: "new", text: "Sign up, sign in, sign out and password reset, with sessions stored on our own servers." },
+      { type: "new", text: "Projects and files saved to the database, with autosave while you type." },
+      { type: "new", text: "The agent reads your files and proposes changes you keep or discard, streamed as it works." },
+      { type: "new", text: "A desktop app shell for macOS, Windows and Linux." },
+      { type: "improved", text: "A redesigned landing page." },
+    ],
+  },
+  {
     version: "0.2.0",
     date: "2026-12-03",
     title: "The whole frontend, end to end",

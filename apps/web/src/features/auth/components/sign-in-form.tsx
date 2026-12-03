@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, isEmail } from "@/components/ui/field";
 import { OrDivider, SocialButtons } from "@/features/auth/components/social-buttons";
 import { PasswordInput } from "@/features/auth/components/password-input";
-import { signIn } from "@/lib/preview-api";
+import { ApiError, signIn } from "@/lib/api";
 import { useSession } from "@/stores/session";
 
 export function SignInForm() {
@@ -20,6 +20,7 @@ export function SignInForm() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [pending, setPending] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -29,7 +30,14 @@ export function SignInForm() {
     setErrors(next);
     if (Object.keys(next).length) return;
     setPending(true);
-    const user = await signIn({ email, password });
+    let user;
+    try {
+      user = await signIn({ email, password });
+    } catch (error) {
+      setPending(false);
+      setFormError(error instanceof ApiError ? error.message : "Something went wrong. Please try again.");
+      return;
+    }
     setUser(user);
     const redirect = params.get("next");
     router.push(redirect?.startsWith("/") ? redirect : "/dashboard");
@@ -59,6 +67,11 @@ export function SignInForm() {
         >
           <PasswordInput id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "password-error" : undefined} />
         </Field>
+        {formError && (
+          <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[13px] text-danger">
+            {formError}
+          </p>
+        )}
         <Button type="submit" size="lg" disabled={pending} className="mt-1 w-full rounded-xl">
           {pending && <LoaderIcon className="animate-spin" />}
           Sign in

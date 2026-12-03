@@ -5,6 +5,7 @@ import { HomeIcon, LogOutIcon, Settings2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { signOut } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/stores/session";
 
@@ -66,7 +67,8 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
           <Dropdown.Separator className="my-1 h-px bg-border" />
           <Dropdown.Item
             className={menuItem}
-            onSelect={() => {
+            onSelect={async () => {
+              await signOut().catch(() => undefined);
               setUser(null);
               router.push("/");
             }}

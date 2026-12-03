@@ -8,6 +8,7 @@ import { Field, Input } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { editorThemes, type EditorThemeId } from "@/lib/editor-themes";
+import { updateName } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { usePreferences } from "@/stores/preferences";
 import { useSession } from "@/stores/session";
@@ -140,22 +141,22 @@ export function SettingsView() {
           <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4">
             <KeyRoundIcon className="mt-0.5 size-4 shrink-0 text-accent-text" />
             <div className="text-sm leading-relaxed text-muted">
-              <p className="text-foreground">Model connections arrive with the backend.</p>
-              Keys will be stored encrypted on our servers, never in your browser.
+              <p className="text-foreground">The agent runs on Claude through Umuhanga&apos;s servers.</p>
+              Connecting your own provider key is coming soon. Keys will be stored encrypted on our servers, never in your browser.
             </div>
           </div>
         </Section>
 
-        <Section id="account" title="Account" description="Your profile in this preview.">
+        <Section id="account" title="Account" description="Your profile.">
           <form
             className="flex flex-col gap-4 sm:flex-row sm:items-end"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (user && name.trim()) {
-                setUser({ ...user, name: name.trim() });
-                setSaved(true);
-                setTimeout(() => setSaved(false), 1800);
-              }
+              if (!user || !name.trim()) return;
+              await updateName(name.trim());
+              setUser({ ...user, name: name.trim() });
+              setSaved(true);
+              setTimeout(() => setSaved(false), 1800);
             }}
           >
             <Field label="Display name" htmlFor="display-name" className="flex-1">

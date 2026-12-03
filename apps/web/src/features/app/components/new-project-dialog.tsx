@@ -8,6 +8,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { templates, type TemplateId } from "@/features/projects/templates";
+import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useProjects } from "@/stores/projects";
 
@@ -22,16 +23,25 @@ export function NewProjectDialog({ children }: { children: ReactNode }) {
   const [template, setTemplate] = useState<TemplateId>("nextjs");
   const [error, setError] = useState("");
 
-  const onSubmit = (event: FormEvent) => {
+  const [pending, setPending] = useState(false);
+
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const clean = slug(name);
     if (!clean) {
       setError("Give your project a name (letters, numbers and dashes).");
       return;
     }
-    const project = create(clean, template);
-    setOpen(false);
-    router.push(`/projects/${project.id}`);
+    setPending(true);
+    try {
+      const project = await create(clean, template);
+      setOpen(false);
+      router.push(`/projects/${project.id}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't create the project. Please try again.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -86,7 +96,7 @@ export function NewProjectDialog({ children }: { children: ReactNode }) {
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost">Cancel</Button>
               </Dialog.Close>
-              <Button type="submit">Create project</Button>
+              <Button type="submit" disabled={pending}>{pending ? "Creating…" : "Create project"}</Button>
             </div>
           </form>
         </Dialog.Content>

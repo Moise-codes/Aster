@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, isEmail } from "@/components/ui/field";
 import { PasswordInput, passwordStrength } from "@/features/auth/components/password-input";
 import { OrDivider, SocialButtons } from "@/features/auth/components/social-buttons";
-import { signUp } from "@/lib/preview-api";
+import { ApiError, signUp } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/stores/session";
 
@@ -22,6 +22,7 @@ export function SignUpForm() {
   const [values, setValues] = useState({ name: "", email: "", password: "", terms: false });
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
+  const [formError, setFormError] = useState("");
   const strength = passwordStrength(values.password);
   const waitlist = params.get("plan") === "pro";
 
@@ -35,7 +36,14 @@ export function SignUpForm() {
     setErrors(next);
     if (Object.keys(next).length) return;
     setPending(true);
-    const user = await signUp(values);
+    let user;
+    try {
+      user = await signUp(values);
+    } catch (error) {
+      setPending(false);
+      setFormError(error instanceof ApiError ? error.message : "Something went wrong. Please try again.");
+      return;
+    }
     setUser(user);
     router.push("/dashboard?welcome=1");
   };
@@ -90,6 +98,11 @@ export function SignUpForm() {
           </label>
           {errors.terms && <p role="alert" className="text-[12.5px] text-danger">{errors.terms}</p>}
         </div>
+        {formError && (
+          <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-[13px] text-danger">
+            {formError}
+          </p>
+        )}
         <Button type="submit" size="lg" disabled={pending} className="mt-1 w-full rounded-xl">
           {pending && <LoaderIcon className="animate-spin" />}
           Create account

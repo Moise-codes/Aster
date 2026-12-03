@@ -1,7 +1,7 @@
 {
   "name": "umuhanga",
   "private": true,
-  "description": "Umuhanga — the expert engineer in your editor.",
+  "description": "Umuhanga \u2014 the expert engineer in your editor.",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -18,7 +18,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "db:generate": "npm run generate -w @umuhanga/db",
     "db:migrate": "npm run migrate -w @umuhanga/db",
-    "db:studio": "npm run studio -w @umuhanga/db"
+    "db:studio": "npm run studio -w @umuhanga/db",
+    "dev:desktop": "npm run dev -w @umuhanga/desktop",
+    "dist:desktop": "npm run dist -w @umuhanga/desktop"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

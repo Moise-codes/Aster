@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input, Select, isEmail } from "@/components/ui/field";
-import { joinReleaseList } from "@/lib/preview-api";
+import { ApiError, joinReleaseList } from "@/lib/api";
 
 export function ReleaseNotifyForm({ defaultPlatform = "macOS" }: { defaultPlatform?: string }) {
   const [email, setEmail] = useState("");
@@ -21,8 +21,13 @@ export function ReleaseNotifyForm({ defaultPlatform = "macOS" }: { defaultPlatfo
     }
     setError("");
     setState("sending");
-    await joinReleaseList({ email, platform });
-    setState("done");
+    try {
+      await joinReleaseList({ email, platform: platform as "macOS" | "Windows" | "Linux" });
+      setState("done");
+    } catch (err) {
+      setState("idle");
+      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+    }
   };
 
   if (state === "done") {

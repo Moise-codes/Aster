@@ -57,8 +57,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="mt-auto flex flex-col gap-3">
           <div className="rounded-xl border border-accent-line bg-accent-soft p-3 text-[12.5px] leading-relaxed text-muted">
-            <span className="font-medium text-foreground">{site.stage}.</span> Projects are saved in this browser until
-            accounts launch.
+            <span className="font-medium text-foreground">{site.stage}.</span> Thanks for building with us. Tell us what
+            to improve.
           </div>
           <UserMenu />
         </div>
