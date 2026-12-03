@@ -64,7 +64,7 @@ const themes = [
   },
 ] as const;
 
-const keymaps = ["VS Code", "Vim", "Emacs", "JetBrains"] as const;
+const keymaps = ["VS Code", "Vim"] as const;
 
 const code = [
   'import { useQuery } from "@/lib/data";',

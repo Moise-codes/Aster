@@ -48,9 +48,14 @@ export function PricingCards({ className }: { className?: string }) {
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium tracking-tight">{plan.name}</h3>
-                {plan.featured && (
-                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground">
-                    Most popular
+                {plan.availability && (
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                      plan.featured ? "bg-accent text-accent-foreground" : "border border-border-strong text-muted",
+                    )}
+                  >
+                    {plan.availability}
                   </span>
                 )}
               </div>

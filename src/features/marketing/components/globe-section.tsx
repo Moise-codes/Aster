@@ -3,9 +3,9 @@ import { Reveal } from "@/components/effects/reveal";
 import { Container, Eyebrow } from "@/components/ui/section";
 
 const facts = [
-  { value: "4", label: "Platforms", note: "macOS, Windows, Linux and the web" },
-  { value: "40+", label: "Languages", note: "Highlighting, completions and agent support" },
-  { value: "1", label: "Workspace", note: "The same projects and settings, everywhere" },
+  { value: "Web", label: "First", note: "Runs in any modern browser, nothing to install" },
+  { value: "3", label: "Desktop targets", note: "macOS, Windows and Linux, on the roadmap" },
+  { value: "1", label: "Workspace", note: "The same projects and settings on every device" },
 ];
 
 export function GlobeSection() {
@@ -18,8 +18,8 @@ export function GlobeSection() {
             Built in the land of a thousand hills. Ready for every timezone.
           </h2>
           <p className="max-w-lg text-pretty text-base leading-relaxed text-muted sm:text-lg">
-            Umuhanga is designed and engineered in Rwanda for developers everywhere. Open it in any modern browser, or
-            install the desktop app, and pick up exactly where you left off.
+            Umuhanga is designed and engineered in Rwanda for developers everywhere. Start in the browser today; the
+            desktop app picks up exactly where you left off when it lands.
           </p>
           <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border">
             {facts.map((fact) => (

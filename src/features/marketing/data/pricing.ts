@@ -5,6 +5,8 @@ export type Plan = {
   blurb: string;
   cta: { label: string; href: string };
   featured?: boolean;
+  /** Plans that open after early access are labelled, not sold. */
+  availability?: string;
   features: string[];
 };
 
@@ -13,29 +15,29 @@ export const plans: Plan[] = [
     id: "free",
     name: "Hobby",
     price: { monthly: 0, yearly: 0 },
-    blurb: "Everything you need to try the editor and the agent on your own projects.",
-    cta: { label: "Start free", href: "/sign-up" },
+    blurb: "The full editor and the agent for your own projects. Free while we are in early access.",
+    cta: { label: "Start building free", href: "/sign-up" },
     features: [
-      "Desktop and browser editor",
-      "2,000 completions a month",
-      "50 agent requests a month",
-      "3 cloud projects",
-      "Community support",
+      "Browser editor with terminal and preview",
+      "AI completions and ⌘K inline edits",
+      "Agent with plan, diff and review",
+      "Themes, layouts and keymaps",
+      "Bring your own model key",
     ],
   },
   {
     id: "pro",
     name: "Pro",
     price: { monthly: 20, yearly: 16 },
-    blurb: "For engineers who ship every day and want the agent at full strength.",
-    cta: { label: "Start 14-day trial", href: "/sign-up?plan=pro" },
+    blurb: "Higher limits and the desktop app, for engineers who ship every day.",
+    cta: { label: "Join the waitlist", href: "/sign-up?plan=pro" },
     featured: true,
+    availability: "At launch",
     features: [
-      "Unlimited completions",
-      "500 fast agent requests a month",
+      "Everything in Hobby",
+      "Higher agent and completion limits",
+      "Desktop app for macOS, Windows and Linux",
       "Unlimited cloud projects",
-      "Bring your own model key",
-      "Priority model access",
       "Email support",
     ],
   },
@@ -43,15 +45,9 @@ export const plans: Plan[] = [
     id: "team",
     name: "Team",
     price: { monthly: 40, yearly: 32 },
-    blurb: "Shared workspaces, admin controls and billing in one place.",
-    cta: { label: "Contact sales", href: "/contact?topic=team" },
-    features: [
-      "Everything in Pro",
-      "Shared projects and rules",
-      "SSO and role-based access",
-      "Usage analytics",
-      "Privacy mode enforced org-wide",
-      "Dedicated support",
-    ],
+    blurb: "Shared projects and one bill for the whole team.",
+    cta: { label: "Talk to us", href: "/contact?topic=team" },
+    availability: "Later",
+    features: ["Everything in Pro", "Shared projects and agent rules", "Central billing", "Team admin controls"],
   },
 ];

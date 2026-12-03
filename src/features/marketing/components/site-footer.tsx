@@ -3,50 +3,12 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Container } from "@/components/ui/section";
-import { site } from "@/lib/site";
-
-const columns = [
-  {
-    title: "Product",
-    links: [
-      { label: "Editor", href: "/#product" },
-      { label: "Agent", href: "/#agent" },
-      { label: "Customize", href: "/#customize" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Download", href: "/download" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "Changelog", href: "/changelog" },
-      { label: "Docs", href: "/docs" },
-      { label: "Blog", href: "/blog" },
-      { label: "Status", href: "/status" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Careers", href: "/careers" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { label: "Privacy", href: "/legal/privacy" },
-      { label: "Terms", href: "/legal/terms" },
-      { label: "Security", href: "/security" },
-    ],
-  },
-];
+import { footerColumns as columns, site } from "@/lib/site";
 
 export function SiteFooter() {
   return (
     <footer className="relative border-t border-border">
-      <Container className="grid gap-12 py-16 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <Container className="grid gap-12 py-16 md:grid-cols-[1.6fr_repeat(3,1fr)]">
         <div className="flex flex-col gap-5">
           <Logo />
           <p className="max-w-xs text-sm leading-relaxed text-muted">

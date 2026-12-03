@@ -226,9 +226,9 @@ function Privacy() {
   return (
     <div className="flex flex-col gap-2">
       {[
-        ["Local-first on desktop", true],
+        ["Desktop files stay on your machine", true],
         ["Bring your own model key", true],
-        ["Never trains on your code", true],
+        ["We don't train models on your code", true],
       ].map(([label]) => (
         <div key={label as string} className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-2/60 px-3 py-2 text-[12.5px] text-muted">
           <LockKeyholeIcon className="size-3.5 text-accent-text" />
@@ -279,7 +279,7 @@ export function FeatureBento() {
           <Card delay={0.05} title="Browser and desktop, one workspace" body="Start a change on your laptop, finish it in any browser. Settings follow you.">
             <Sync />
           </Card>
-          <Card delay={0.1} title="Private by default" body="Your code is yours. Clear controls over what leaves your machine.">
+          <Card delay={0.1} title="Private by default" body="Your code is yours. You decide what context is sent to a model, and when.">
             <Privacy />
           </Card>
         </div>

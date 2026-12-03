@@ -15,19 +15,19 @@ export function ClosingCta() {
           <div className="relative flex flex-col items-center">
             <h2 className="text-display text-gradient max-w-3xl text-4xl sm:text-6xl">Build with an expert beside you.</h2>
             <p className="mt-5 max-w-lg text-pretty text-base leading-relaxed text-muted sm:text-lg">
-              Free to start. Your settings, keymaps and projects come with you.
+              Free during early access. Your settings, keymaps and projects come with you.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
-                <Link href="/download">
-                  <DownloadIcon />
-                  Download Umuhanga
+                <Link href="/sign-up">
+                  Start building free
+                  <ArrowRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary">
-                <Link href="/pricing">
-                  See pricing
-                  <ArrowRightIcon className="transition-transform group-hover/button:translate-x-0.5" />
+                <Link href="/download">
+                  <DownloadIcon />
+                  Desktop app
                 </Link>
               </Button>
             </div>

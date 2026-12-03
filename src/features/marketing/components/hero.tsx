@@ -10,8 +10,6 @@ import { Container } from "@/components/ui/section";
 import { ProductWindow } from "@/features/marketing/components/product-window";
 import { site } from "@/lib/site";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
 export function Hero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -30,66 +28,58 @@ export function Hero() {
       </div>
 
       <Container className="flex flex-col items-center text-center">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+        <div className="animate-fade-up">
           <Link
-            href="/changelog"
+            href="/roadmap"
             className="group inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 py-1 pl-1 pr-3 text-xs text-muted backdrop-blur transition-colors hover:border-accent-line hover:text-foreground"
           >
             <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-semibold text-accent-foreground">
-              New
+              {site.stage}
             </span>
-            Agent 1.0 plans, edits, runs and checks its own work
+            See what we&apos;re building next
             <ArrowRightIcon className="size-3 transition-transform group-hover:translate-x-0.5" />
           </Link>
-        </motion.div>
+        </div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.9, delay: 0.08, ease }}
-          className="text-display text-gradient mt-7 max-w-4xl text-[2.9rem] sm:text-7xl lg:text-[5.4rem]"
+        <h1
+          style={{ animationDelay: "80ms" }}
+          className="animate-fade-up text-display text-gradient mt-7 max-w-4xl text-[2.9rem] sm:text-7xl lg:text-[5.4rem]"
         >
           The expert engineer <span className="text-gold">in your editor.</span>
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.18, ease }}
-          className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted sm:text-lg"
+        <p
+          style={{ animationDelay: "180ms" }}
+          className="animate-fade-up mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted sm:text-lg"
         >
           A code editor you can shape like your own workshop, with an agent that plans, writes, runs and reviews code
           beside you. In the browser and on your desktop.
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.26, ease }}
-          className="mt-9 flex flex-col items-center gap-3 sm:flex-row"
+        <div
+          style={{ animationDelay: "260ms" }}
+          className="animate-fade-up mt-9 flex flex-col items-center gap-3 sm:flex-row"
         >
           <Button asChild size="lg">
-            <Link href="/download">
-              <DownloadIcon />
-              Download for desktop
+            <Link href="/sign-up">
+              <GlobeIcon />
+              Start building free
             </Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
-            <Link href="/sign-up">
-              <GlobeIcon />
-              Open in browser
+            <Link href="/download">
+              <DownloadIcon />
+              Desktop app
             </Link>
           </Button>
-        </motion.div>
+        </div>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-5 font-mono text-[11px] text-subtle"
+        <p
+          style={{ animationDelay: "400ms" }}
+          className="animate-fade-up mt-5 font-mono text-[11px] text-subtle"
         >
-          macOS · Windows · Linux · Web — free to start
-        </motion.p>
+          Free during early access · Web first, desktop apps on the roadmap
+        </p>
       </Container>
 
       <div ref={stageRef} className="relative mt-16 px-3 [perspective:1600px] sm:mt-20 sm:px-6">
