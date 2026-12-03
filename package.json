@@ -20,7 +20,9 @@
     "db:migrate": "npm run migrate -w @umuhanga/db",
     "db:studio": "npm run studio -w @umuhanga/db",
     "dev:desktop": "npm run dev -w @umuhanga/desktop",
-    "dist:desktop": "npm run dist -w @umuhanga/desktop"
+    "dist:desktop": "npm run dist -w @umuhanga/desktop",
+    "test": "npm run test --workspaces --if-present",
+    "start": "concurrently -k -n web,api -c yellow,cyan \"npm run start -w @umuhanga/web\" \"npm run start -w @umuhanga/api\""
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

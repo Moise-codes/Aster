@@ -1,0 +1,69 @@
+# Runs the whole stack: Postgres, Redis, the API (with migrations) and the web app.
+#
+#   cp .env.example .env   # then fill in BETTER_AUTH_SECRET, DB_PASSWORD and any optional keys
+#   docker compose up --build
+#
+# The app is then at http://localhost:3000.
+#
+# Terminals and preview: set RUNTIME_MODE=docker in .env, build the runtime image
+# (docker build -f docker/runtime.Dockerfile -t umuhanga-runtime:latest docker) and
+# uncomment the docker socket and workspace volume below. Workspaces must live at
+# the same path on the host and in the container, because project containers are
+# started by the host's Docker daemon.
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: umuhanga
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: umuhanga
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umuhanga"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis:/data
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://umuhanga:${DB_PASSWORD}@postgres:5432/umuhanga
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      RUNTIME_DIR: /srv/umuhanga/workspaces
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "4000:4000"
+      - "4100:4100"
+    # volumes:
+    #   - /var/run/docker.sock:/var/run/docker.sock
+    #   - /srv/umuhanga/workspaces:/srv/umuhanga/workspaces
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args:
+        API_ORIGIN: http://api:4000
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres:
+  redis:

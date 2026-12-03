@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/dist
+**/release
+.runtime
+.env
+.env.*
+!.env.example
+references
+.git

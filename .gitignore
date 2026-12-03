@@ -46,3 +46,6 @@ next-env.d.ts
 
 # design references (third-party site clones, local only)
 /references/
+
+# Project workspaces created by the runtime
+.runtime/

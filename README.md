@@ -1,18 +1,21 @@
 # Umuhanga
 
-Umuhanga is a code editor with a built-in coding agent. You write code in a familiar workbench (file explorer, tabs, editor, terminal panel, command palette), and the agent reads your project and proposes changes. Nothing the agent writes is saved until you review it and keep it.
+Umuhanga is a code editor with a built-in coding agent. You work in a familiar workbench (file explorer, tabs, editor, terminal, live preview, command palette), and the agent reads your project and proposes changes as diffs. Nothing the agent writes is saved until you keep it.
 
-It runs in the browser, and a desktop app wraps the same workbench for macOS, Windows and Linux.
+It runs in the browser, and a desktop app for macOS, Windows and Linux opens the same projects.
 
 ## Features
 
-- **Workbench.** Resizable explorer, editor tabs, bottom panel and agent panel. Built on CodeMirror 6, with syntax highlighting for TypeScript, JavaScript, HTML, CSS, JSON, Markdown and Python.
-- **Agent.** Streams its replies, reads project files through tools, and proposes whole-file edits. You keep or discard each one.
-- **Projects.** Create projects from templates. Files save to the server automatically while you type.
-- **Accounts.** Email and password sign-up, sign-in, sessions and password reset.
-- **Themes.** Dark, Light, Midnight and High Contrast, plus settings for font size, tab size, word wrap, line numbers, keymap and panel layout.
+- **Workbench.** Resizable explorer, editor tabs, terminal and preview panel, and agent panel. CodeMirror 6 with highlighting for TypeScript, JavaScript, HTML, CSS, JSON, Markdown and Python. VS Code or Vim keys.
+- **Agent.** Streams its replies, reads project files through tools, and proposes edits shown as line diffs that you keep or discard. Mention files with `@`, or send a selection from the editor with `Ctrl/Cmd L`. Runs on Claude Opus 5.5 with the server's key or a key each person adds in Settings.
+- **Terminal.** Real shells for each project, run on the host in development or in a per-project Docker container in production. Changes commands make to files sync back to the project.
+- **Live preview.** Opens a running dev server, or serves the project's files as a static site, on a separate origin from the app.
+- **GitHub.** Import a repository, publish a project to a new repository, then commit, push and pull from the source control panel, with conflict detection.
+- **Accounts.** Email and password, Google and GitHub sign-in, linked accounts, email confirmation, password reset and change, signed-in devices, data export and account deletion.
+- **Projects.** Templates, autosave while you type, rename and delete.
+- **Themes.** Dark, Light, Midnight and High Contrast, plus font size, tab size, word wrap, line numbers and panel layout.
 - **Website.** Landing, pricing, roadmap, changelog, about, download, contact, privacy and terms pages.
-- **Desktop app.** Electron shell with a hardened window, saved window state, `umuhanga://` deep links and an offline screen.
+- **Desktop app.** Electron shell with a hardened window, in-app OAuth, automatic updates from GitHub Releases, saved window state and `umuhanga://` deep links.
 
 ## Architecture
 
@@ -21,14 +24,15 @@ The repository is an npm workspaces monorepo.
 ```
 apps/
   web/        Next.js 16 app: website, auth pages, dashboard, settings and the workbench
-  api/        Hono API server: auth, projects and files, contact forms, the agent
+  api/        Hono API server: auth, projects, agent, terminal sockets, preview server, GitHub
   desktop/    Electron shell that loads the web app
 packages/
   db/         Drizzle schema, database client and migrations
   shared/     Zod schemas and types shared by the web app and the API
+docker/       Dockerfiles for the API, the web app and the project runtime
 ```
 
-During development, the web app runs on port 3000 and proxies `/api/*` to the API on port 4000. The browser therefore talks to a single origin, and session cookies stay first-party.
+In development the web app runs on port 3000 and proxies `/api/*` to the API on port 4000, so the browser talks to one origin and session cookies stay first-party. Terminal WebSockets connect to the API directly with a short-lived signed ticket. Previews are served by the API on port 4100, a separate origin, so code in a previewed project can never read the app's pages or cookies.
 
 ### Stack
 
@@ -36,26 +40,35 @@ During development, the web app runs on port 3000 and proxies `/api/*` to the AP
 | --- | --- |
 | Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
 | UI | Radix UI primitives, Motion, Lucide icons, cmdk, react-resizable-panels |
-| Editor | CodeMirror 6 |
+| Editor and terminal | CodeMirror 6, xterm.js |
 | State | Zustand |
-| API | Hono on Node.js, Zod validation |
-| Auth | Better Auth (email and password, database sessions) |
-| Database | PostgreSQL with Drizzle ORM |
-| Agent | Anthropic Messages API with streaming tool use, delivered to the browser over server-sent events |
-| Desktop | Electron with electron-builder |
+| API | Hono on Node.js, Zod validation, WebSockets |
+| Auth | Better Auth (email and password, Google, GitHub, database sessions) |
+| Database | PostgreSQL with Drizzle ORM; optional Redis for shared rate limits |
+| Agent | Anthropic Messages API with streaming tool use, delivered over server-sent events |
+| Email | Nodemailer over any SMTP server |
+| Desktop | Electron, electron-builder, electron-updater |
 
 ### API
 
 | Route | Purpose |
 | --- | --- |
-| `/api/auth/*` | Sign up, sign in, sign out, session, password reset (Better Auth) |
+| `/api/auth/*` | Sign up, sign in (email, Google, GitHub), sessions, password reset, linked accounts, account deletion |
 | `GET /api/health` | Liveness and database check |
+| `GET /api/v1/config` | Which optional features this server has turned on |
 | `GET, POST /api/v1/projects` | List and create projects |
 | `GET, PATCH, DELETE /api/v1/projects/:id` | Read, rename and delete a project |
 | `PUT, DELETE /api/v1/projects/:id/files` | Write and delete files |
-| `GET, POST /api/v1/projects/:id/agent` | Conversation history and a streaming agent run |
-| `POST /api/v1/forms/contact` | Contact form |
-| `POST /api/v1/forms/release-signup` | Desktop release notifications |
+| `GET, POST, DELETE /api/v1/projects/:id/agent` | Conversation history, a streaming agent run, and starting over |
+| `POST /api/v1/projects/:id/runtime/terminal` | Ticket for a terminal WebSocket at `/api/v1/runtime/terminal` |
+| `POST /api/v1/projects/:id/runtime/preview` | Link that opens the project's preview |
+| `GET /api/v1/github/status`, `/repos` | GitHub connection and repositories |
+| `POST /api/v1/github/import` | Create a project from a repository |
+| `GET /api/v1/github/projects/:id` | Linked repository and changed files |
+| `POST /api/v1/github/projects/:id/publish`, `/push`, `/pull` | Publish, commit and push, pull |
+| `GET /api/v1/account/keys`, `PUT, DELETE /api/v1/account/keys/anthropic` | Each person's own Anthropic key, stored encrypted |
+| `GET /api/v1/account/export` | Everything stored for the account, as JSON |
+| `POST /api/v1/forms/contact`, `/release-signup` | Contact form and release emails |
 
 ### Web routes
 
@@ -71,7 +84,7 @@ During development, the web app runs on port 3000 and proxies `/api/*` to the AP
 
 - Node.js 22 or later
 - PostgreSQL 16 or later
-- An Anthropic API key, if you want to use the agent
+- For terminals in development: bash and a C++ toolchain for `node-pty` (`build-essential` on Debian and Ubuntu, Xcode command line tools on macOS). Without the toolchain, terminals still work through `script`, without resizing.
 
 ### 1. Install
 
@@ -79,7 +92,7 @@ During development, the web app runs on port 3000 and proxies `/api/*` to the AP
 npm install
 ```
 
-The Electron binary is large. If you are not working on the desktop app, skip its download for now:
+To skip the large Electron download when you are not working on the desktop app:
 
 ```bash
 ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm install
@@ -98,16 +111,23 @@ sudo -u postgres psql -c "CREATE DATABASE umuhanga OWNER umuhanga;"
 cp .env.example .env
 ```
 
-Fill in `.env`:
+`.env.example` documents every variable. Only two are required:
 
 | Variable | Description |
 | --- | --- |
 | `DATABASE_URL` | `postgres://umuhanga:<password>@127.0.0.1:5432/umuhanga` |
 | `BETTER_AUTH_SECRET` | A random string of at least 32 characters, for example from `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | The origin users visit, `http://localhost:3000` in development |
-| `WEB_ORIGIN` | The web app origin, `http://localhost:3000` in development |
-| `API_PORT` | Port for the API server, `4000` by default |
-| `ANTHROPIC_API_KEY` | Enables the agent. Without it the agent panel reports that it is unavailable. |
+
+Each optional feature turns on when its variables are set:
+
+| Feature | Variables | Setup |
+| --- | --- | --- |
+| Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Create an OAuth client of type "Web application" in Google Cloud Console. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` |
+| GitHub sign-in and repositories | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Create an OAuth app under GitHub Settings, Developer settings. Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/github` |
+| Email | `SMTP_URL`, `MAIL_FROM`, `CONTACT_INBOX` | Any SMTP server. Without it, emails are printed in the API log. |
+| Agent | `ANTHROPIC_API_KEY` | A shared key. People can also add their own in Settings. |
+| Terminals and preview | `RUNTIME_MODE`, `PREVIEW_ORIGIN` | `local` for development, `docker` for production (see below). |
+| Shared rate limits | `REDIS_URL` | Needed only with more than one API instance. |
 
 ### 4. Migrate
 
@@ -116,13 +136,36 @@ npm run db:generate
 npm run db:migrate
 ```
 
+Commit the generated files in `packages/db/migrations`.
+
 ### 5. Run
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000. In development, password reset links are written to the API log, because email delivery is not configured yet.
+Open http://localhost:3000.
+
+## Terminals in production
+
+`RUNTIME_MODE=local` runs shells as the API's own user, which suits development and single-user setups. It is refused when `NODE_ENV=production` unless `RUNTIME_ALLOW_LOCAL_IN_PRODUCTION=true`.
+
+For anything shared, use Docker:
+
+```bash
+docker build -f docker/runtime.Dockerfile -t umuhanga-runtime:latest docker
+```
+
+Then set `RUNTIME_MODE=docker`. Each project gets its own container with 2 CPUs, 2 GB of memory and a process limit, and files are shared with it through the workspace folder. Serve previews from their own domain (for example `PREVIEW_ORIGIN=https://umuhanga-preview.app`), not a subdomain of the app.
+
+## Docker
+
+```bash
+cp .env.example .env    # set DB_PASSWORD, BETTER_AUTH_SECRET and any optional keys
+docker compose up --build
+```
+
+This runs Postgres, Redis, the API (applying migrations on start) and the web app on http://localhost:3000. `docker-compose.yml` explains how to turn on terminals inside the stack.
 
 ## Scripts
 
@@ -138,6 +181,7 @@ Open http://localhost:3000. In development, password reset links are written to 
 | `npm run db:studio` | Browse the database |
 | `npm run typecheck` | Type-check every workspace |
 | `npm run lint` | Lint every workspace |
+| `npm test` | Run the test suites |
 | `npm run build` | Production build of every workspace |
 
 ## Desktop
@@ -145,10 +189,9 @@ Open http://localhost:3000. In development, password reset links are written to 
 ```bash
 npm rebuild electron      # only if the binary was skipped during install
 npm run dev:desktop
-npm run dist:desktop      # installers are written to apps/desktop/release
 ```
 
-By default the desktop app loads `https://umuhanga.com/dashboard`. Set `UMUHANGA_URL` to point it somewhere else. See [apps/desktop/README.md](apps/desktop/README.md) for details on signing and icons.
+Push a tag such as `v0.4.0` and the release workflow builds installers for every platform, attaches them to a GitHub release, and installed apps update from it. See [apps/desktop/README.md](apps/desktop/README.md) for the server URL, signing and icons.
 
 ## Design
 
@@ -160,6 +203,9 @@ By default the desktop app loads `https://umuhanga.com/dashboard`. Set `UMUHANGA
 
 - Passwords are hashed, and sessions live in the database behind HTTP-only cookies.
 - Every request body is validated with Zod. Every project route checks ownership.
-- Auth, forms and the agent are rate limited.
-- The agent can only propose edits. Files change only when the user keeps a proposal.
+- Auth, forms, GitHub, terminals and the agent are rate limited.
+- Keys people store are encrypted with AES-256-GCM. GitHub tokens are used only for actions the person starts.
+- Terminal processes never receive the API's environment variables.
+- Previews run on a separate origin, and the preview proxy strips Umuhanga's cookies before forwarding requests.
+- The agent can only propose edits. Files change only when the person keeps a proposal.
 - Never commit `.env`.
