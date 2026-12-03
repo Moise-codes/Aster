@@ -64,7 +64,7 @@ function startError(error: unknown, name: string) {
 }
 
 /**
- * Full-width "Continue with Google / GitHub" buttons, always shown so people know they can use them.
+ * Google and GitHub as two icon buttons on one line, always shown so people know they can use them.
  * If the server hasn't configured a provider, clicking it explains that instead.
  */
 export function SocialButtons({ className, next = "/dashboard", withDivider = true }: { className?: string; next?: string; withDivider?: boolean }) {
@@ -87,7 +87,7 @@ export function SocialButtons({ className, next = "/dashboard", withDivider = tr
 
   return (
     <div className={cn("flex flex-col gap-5", className)}>
-      <div className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-2 gap-3">
         {providers.map(({ id, name, icon: Icon }) => {
           const busy = pending === id;
           return (
@@ -96,22 +96,22 @@ export function SocialButtons({ className, next = "/dashboard", withDivider = tr
               type="button"
               disabled={pending !== null}
               aria-busy={busy}
+              aria-label={`Continue with ${name}`}
+              title={`Continue with ${name}`}
               onClick={() => void start(id, name)}
               className={cn(
-                "group relative flex h-12 w-full items-center justify-center rounded-xl border border-border-strong bg-surface-2/60 px-12 text-[14px] font-medium text-foreground",
+                "relative flex h-12 items-center justify-center rounded-xl border border-border-strong bg-surface-2/60 text-foreground",
                 "shadow-[inset_0_1px_0_0_oklch(1_0_0/0.05),0_1px_2px_0_oklch(0_0_0/0.12)] outline-none",
                 "transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out",
                 "hover:border-[color-mix(in_oklch,var(--foreground)_24%,transparent)] hover:bg-surface-3",
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                "active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60",
+                "active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
+                "[&_svg]:size-5",
               )}
             >
-              <span className="absolute left-4 flex size-5 items-center justify-center" aria-hidden="true">
-                {busy ? <LoaderIcon className="size-4 animate-spin text-muted" /> : <Icon />}
-              </span>
-              {busy ? `Opening ${name}…` : `Continue with ${name}`}
+              {busy ? <LoaderIcon className="animate-spin text-muted" aria-hidden="true" /> : <Icon />}
               {lastUsed === id && !busy && (
-                <span className="absolute right-3 rounded-full border border-accent-line bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">
+                <span className="absolute -top-2 right-2 rounded-full border border-accent-line bg-background px-1.5 py-px text-[10px] font-medium leading-4 text-accent-text">
                   Last used
                 </span>
               )}
