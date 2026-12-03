@@ -7,10 +7,18 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, Input, isEmail } from "@/components/ui/field";
-import { OrDivider, SocialButtons } from "@/features/auth/components/social-buttons";
+import { SocialButtons } from "@/features/auth/components/social-buttons";
 import { PasswordInput } from "@/features/auth/components/password-input";
 import { ApiError, signIn } from "@/lib/api";
 import { useSession } from "@/stores/session";
+
+/** Messages for errors the OAuth callback reports in the URL. */
+function oauthError(code: string | null) {
+  if (!code) return "";
+  if (/account_not_linked/i.test(code)) return "That email already has an account. Sign in with your password, then connect the provider in Settings.";
+  if (/access_denied/i.test(code)) return "Sign-in was cancelled.";
+  return "We couldn't sign you in with that provider. Please try again.";
+}
 
 export function SignInForm() {
   const router = useRouter();
@@ -20,7 +28,8 @@ export function SignInForm() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [pending, setPending] = useState(false);
-  const [formError, setFormError] = useState("");
+  const [formError, setFormError] = useState(() => oauthError(params.get("error")));
+  const safeNext = params.get("next")?.startsWith("/") && !params.get("next")?.startsWith("//") ? params.get("next")! : "/dashboard";
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -39,8 +48,7 @@ export function SignInForm() {
       return;
     }
     setUser(user);
-    const redirect = params.get("next");
-    router.push(redirect?.startsWith("/") ? redirect : "/dashboard");
+    router.push(safeNext);
   };
 
   return (
@@ -49,8 +57,7 @@ export function SignInForm() {
         <h1 className="text-title text-3xl text-foreground">Welcome back</h1>
         <p className="mt-2 text-muted">Sign in to pick up where you left off.</p>
       </div>
-      <SocialButtons />
-      <OrDivider />
+      <SocialButtons next={safeNext} />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         <Field label="Email" htmlFor="email" error={errors.email}>
           <Input id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />

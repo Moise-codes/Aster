@@ -29,6 +29,7 @@ import {
   rectangularSelection,
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
+import { vim } from "@replit/codemirror-vim";
 import { useEffect, useRef } from "react";
 
 function languageFor(path: string): Extension {
@@ -91,7 +92,7 @@ const baseTheme = EditorView.theme({
   ".cm-tooltip-autocomplete > ul > li[aria-selected]": { backgroundColor: "var(--accent-soft)", color: "var(--foreground)" },
 });
 
-export type EditorOptions = { fontSize: number; tabSize: number; wordWrap: boolean; lineNumbers: boolean };
+export type EditorOptions = { fontSize: number; tabSize: number; wordWrap: boolean; lineNumbers: boolean; vim: boolean };
 
 export function CodeEditor({
   path,
@@ -100,6 +101,7 @@ export function CodeEditor({
   onChange,
   onCursor,
   onSave,
+  onAskAgent,
 }: {
   path: string;
   value: string;
@@ -107,17 +109,23 @@ export function CodeEditor({
   onChange: (value: string) => void;
   onCursor?: (pos: { line: number; col: number }) => void;
   onSave?: () => void;
+  /** Sends the selection (or the current line) to the agent. */
+  onAskAgent?: (selection: { startLine: number; endLine: number; text: string }) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const settings = useRef(new Compartment());
-  const callbacks = useRef({ onChange, onCursor, onSave });
+  const callbacks = useRef({ onChange, onCursor, onSave, onAskAgent });
+  /** Set while we apply a change that came from outside, so it isn't reported back as typing. */
+  const external = useRef(false);
 
   useEffect(() => {
-    callbacks.current = { onChange, onCursor, onSave };
+    callbacks.current = { onChange, onCursor, onSave, onAskAgent };
   });
 
+  // Vim sits first in the settings compartment so its keys win over the default keymap.
   const settingsFor = (o: EditorOptions): Extension => [
+    o.vim ? vim({ status: true }) : [],
     EditorView.theme({ "&": { fontSize: `${o.fontSize}px` } }),
     EditorState.tabSize.of(o.tabSize),
     indentUnit.of(" ".repeat(o.tabSize)),
@@ -147,6 +155,18 @@ export function CodeEditor({
         languageFor(path),
         keymap.of([
           { key: "Mod-s", preventDefault: true, run: () => (callbacks.current.onSave?.(), true) },
+          {
+            key: "Mod-l",
+            preventDefault: true,
+            run: (editor) => {
+              const { from, to } = editor.state.selection.main;
+              const startLine = editor.state.doc.lineAt(from);
+              const endLine = editor.state.doc.lineAt(to);
+              const text = from === to ? startLine.text : editor.state.sliceDoc(from, to);
+              callbacks.current.onAskAgent?.({ startLine: startLine.number, endLine: endLine.number, text });
+              return true;
+            },
+          },
           ...closeBracketsKeymap,
           ...defaultKeymap,
           ...searchKeymap,
@@ -156,7 +176,7 @@ export function CodeEditor({
           indentWithTab,
         ]),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
+          if (update.docChanged && !external.current) callbacks.current.onChange(update.state.doc.toString());
           if (update.selectionSet || update.docChanged) {
             const head = update.state.selection.main.head;
             const line = update.state.doc.lineAt(head);
@@ -174,10 +194,20 @@ export function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recreate only when the file changes
   }, [path]);
 
+  // The file changed elsewhere (a terminal command, a pull, a kept proposal): show the new text.
+  useEffect(() => {
+    const current = view.current;
+    if (!current || current.state.doc.toString() === value) return;
+    external.current = true;
+    const head = Math.min(current.state.selection.main.head, value.length);
+    current.dispatch({ changes: { from: 0, to: current.state.doc.length, insert: value }, selection: { anchor: head } });
+    external.current = false;
+  }, [value]);
+
   useEffect(() => {
     view.current?.dispatch({ effects: settings.current.reconfigure(settingsFor(options)) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options.fontSize, options.tabSize, options.wordWrap, options.lineNumbers]);
+  }, [options.fontSize, options.tabSize, options.wordWrap, options.lineNumbers, options.vim]);
 
   return <div ref={host} className="h-full min-h-0 overflow-hidden" />;
 }

@@ -9,6 +9,22 @@ export type Release = {
 /** Only work that actually exists goes here. Newest first. */
 export const releases: Release[] = [
   {
+    version: "0.4.0",
+    date: "2026-12-03",
+    title: "Terminal, preview, GitHub and more ways to sign in",
+    summary: "Projects can now run: real terminals, a live preview, and GitHub import, publish, push and pull.",
+    changes: [
+      { type: "new", text: "Terminals that run real commands, with changes synced back to your files." },
+      { type: "new", text: "Live preview of a running dev server, or of a static site straight from your files." },
+      { type: "new", text: "Import a GitHub repository, publish a project, then commit, push and pull from source control." },
+      { type: "new", text: "Sign in with Google or GitHub, and connect either to an existing account." },
+      { type: "new", text: "Mention files with @ and send a selection to the agent with ⌘L. Proposals show a line-by-line diff." },
+      { type: "new", text: "Use your own Anthropic key, encrypted before it is stored." },
+      { type: "new", text: "Vim keys, password changes, signed-in devices, email confirmation and account deletion." },
+      { type: "new", text: "Desktop installers with automatic updates." },
+    ],
+  },
+  {
     version: "0.3.0",
     date: "2026-12-03",
     title: "Real accounts, saved projects and the agent",

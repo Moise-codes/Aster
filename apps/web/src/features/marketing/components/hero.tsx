@@ -79,7 +79,7 @@ export function Hero() {
           style={{ animationDelay: "400ms" }}
           className="animate-fade-up mt-5 font-mono text-[11px] text-subtle"
         >
-          Free during early access · Web first, desktop apps on the roadmap
+          Free during early access · Browser, macOS, Windows and Linux
         </p>
       </Container>
 

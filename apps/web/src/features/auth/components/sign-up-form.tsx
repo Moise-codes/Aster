@@ -8,7 +8,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, isEmail } from "@/components/ui/field";
 import { PasswordInput, passwordStrength } from "@/features/auth/components/password-input";
-import { OrDivider, SocialButtons } from "@/features/auth/components/social-buttons";
+import { SocialButtons } from "@/features/auth/components/social-buttons";
 import { ApiError, signUp } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/stores/session";
@@ -56,8 +56,7 @@ export function SignUpForm() {
           {waitlist ? "Join early access now, we will tell you the moment Pro opens." : "Free during early access. No credit card."}
         </p>
       </div>
-      <SocialButtons />
-      <OrDivider />
+      <SocialButtons next="/dashboard?welcome=1" />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         <Field label="Name" htmlFor="name" error={errors.name}>
           <Input id="name" autoComplete="name" autoFocus value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />

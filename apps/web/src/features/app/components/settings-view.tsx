@@ -1,12 +1,20 @@
 "use client";
 
-import { CheckIcon, KeyRoundIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import {
+  ConnectedAccounts,
+  DeleteAccount,
+  EmailVerification,
+  ModelKeySettings,
+  PasswordSettings,
+  SessionSettings,
+} from "@/features/app/components/settings-account";
 import { editorThemes, type EditorThemeId } from "@/lib/editor-themes";
 import { updateName } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -20,6 +28,7 @@ const sections = [
   { id: "keymap", label: "Keymap" },
   { id: "models", label: "AI models" },
   { id: "account", label: "Account" },
+  { id: "security", label: "Security" },
 ];
 
 function Section({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
@@ -132,22 +141,17 @@ export function SettingsView() {
         <Section id="keymap" title="Keymap" description="Keyboard shortcuts you already know.">
           <Row
             label="Shortcuts"
-            hint="Vim mode is on the roadmap."
-            control={<Segmented label="Keymap" value={prefs.keymap} onChange={(v) => prefs.set("keymap", v)} options={[{ value: "vscode", label: "VS Code" }, { value: "vim", label: "Vim · soon", disabled: true }]} />}
+            hint="Vim adds normal, insert and visual modes to the editor."
+            control={<Segmented label="Keymap" value={prefs.keymap} onChange={(v) => prefs.set("keymap", v)} options={[{ value: "vscode", label: "VS Code" }, { value: "vim", label: "Vim" }]} />}
           />
         </Section>
 
-        <Section id="models" title="AI models" description="Choose which model powers the agent, or bring your own key.">
-          <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4">
-            <KeyRoundIcon className="mt-0.5 size-4 shrink-0 text-accent-text" />
-            <div className="text-sm leading-relaxed text-muted">
-              <p className="text-foreground">The agent runs on Claude through Umuhanga&apos;s servers.</p>
-              Connecting your own provider key is coming soon. Keys will be stored encrypted on our servers, never in your browser.
-            </div>
-          </div>
+        <Section id="models" title="AI models" description="The model behind the agent, and whose key pays for it.">
+          <ModelKeySettings />
         </Section>
 
-        <Section id="account" title="Account" description="Your profile.">
+        <Section id="account" title="Account" description="Your profile and the accounts you sign in with.">
+          <EmailVerification />
           <form
             className="flex flex-col gap-4 sm:flex-row sm:items-end"
             onSubmit={async (e) => {
@@ -169,12 +173,34 @@ export function SettingsView() {
               {saved ? <><CheckIcon /> Saved</> : "Save"}
             </Button>
           </form>
-          <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-danger/30 p-4 sm:flex-row sm:items-center">
+          <div className="mt-6">
+            <ConnectedAccounts />
+          </div>
+        </Section>
+
+        <Section id="security" title="Security" description="Your password, where you're signed in, and your data.">
+          <PasswordSettings />
+          <div className="mt-6">
+            <SessionSettings />
+          </div>
+          <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-[14px] text-foreground">Reset preferences</p>
               <p className="text-[12.5px] text-subtle">Restore editor and layout defaults on this device.</p>
             </div>
             <Button variant="secondary" onClick={prefs.reset}>Reset</Button>
+          </div>
+          <div className="mt-4 flex flex-col justify-between gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-[14px] text-foreground">Export your data</p>
+              <p className="text-[12.5px] text-subtle">Your profile, projects, files and agent conversations as one JSON file.</p>
+            </div>
+            <Button asChild variant="secondary">
+              <a href="/api/v1/account/export" download>Download export</a>
+            </Button>
+          </div>
+          <div className="mt-4">
+            <DeleteAccount />
           </div>
         </Section>
       </div>

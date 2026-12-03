@@ -1,4 +1,4 @@
-import { EyeOffIcon, HardDriveIcon, LockKeyholeIcon, ShieldCheckIcon } from "lucide-react";
+import { EyeOffIcon, KeyRoundIcon, LockKeyholeIcon, ShieldCheckIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Reveal } from "@/components/effects/reveal";
@@ -7,7 +7,7 @@ import { Container, Eyebrow } from "@/components/ui/section";
 const promises = [
   { icon: EyeOffIcon, title: "Only what a request needs", body: "The agent sends the context a task requires, not your whole project." },
   { icon: ShieldCheckIcon, title: "Never used for training", body: "Your code is used to answer your requests, and nothing else." },
-  { icon: HardDriveIcon, title: "Local files stay local", body: "On the desktop app, your files live on your machine." },
+  { icon: KeyRoundIcon, title: "Your keys, sealed", body: "API keys you add are encrypted before they are stored and never sent back to your browser." },
 ];
 
 export function PrivacySection() {

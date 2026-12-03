@@ -164,10 +164,10 @@ export function CapabilitiesGrid() {
           <Card className="md:col-span-2" title="Four themes, one palette" body="Dark, Light, Midnight and High Contrast, or tune fonts and layout.">
             <ThemesVisual />
           </Card>
-          <Card className="md:col-span-2" title="Edit in place" body="Select code, press ⌘K, describe the change, review the diff where it stands.">
+          <Card className="md:col-span-2" title="Edit in place" body="Select code, press ⌘L, describe the change, and review the diff before you keep it.">
             <InlineEditVisual />
           </Card>
-          <Card className="md:col-span-2" title="Context on demand" body="Mention files and folders with @ so answers come from your actual code.">
+          <Card className="md:col-span-2" title="Context on demand" body="Mention files with @ so answers come from your actual code.">
             <ContextVisual />
           </Card>
           <Card className="md:col-span-2" title="Browser and desktop" body="Start in any modern browser. The desktop app opens the same projects.">

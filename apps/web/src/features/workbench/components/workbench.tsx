@@ -22,7 +22,8 @@ import { UserMenu } from "@/features/app/components/user-menu";
 import { AgentPanel } from "@/features/workbench/components/agent-panel";
 import { CodeEditor } from "@/features/workbench/components/code-editor";
 import { CommandPalette, mod } from "@/features/workbench/components/command-palette";
-import { ExplorerPanel, GitPanel, SearchPanel } from "@/features/workbench/components/side-panels";
+import { ExplorerPanel, SearchPanel } from "@/features/workbench/components/side-panels";
+import { SourceControlPanel } from "@/features/workbench/components/source-control";
 import { TerminalPanel } from "@/features/workbench/components/terminal-panel";
 import { languageOf } from "@/features/workbench/lib/files";
 import { useWorkbench, type SideView } from "@/features/workbench/store";
@@ -73,6 +74,7 @@ function EmptyEditor() {
     ["Toggle sidebar", `${mod} B`],
     ["Toggle terminal", `${mod} J`],
     ["Toggle agent", `${mod} I`],
+    ["Send selection to agent", `${mod} L`],
   ];
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 bg-surface p-6">
@@ -183,7 +185,7 @@ export function Workbench({ project }: { project: Project }) {
       <Panel id="sidebar" defaultSize="20%" minSize="12%" maxSize="40%" className="bg-surface-2/30">
         {wb.sideView === "explorer" && <ExplorerPanel project={project} />}
         {wb.sideView === "search" && <SearchPanel project={project} />}
-        {wb.sideView === "git" && <GitPanel />}
+        {wb.sideView === "git" && <SourceControlPanel project={project} />}
       </Panel>
       {!right && <Handle />}
     </>
@@ -301,9 +303,10 @@ export function Workbench({ project }: { project: Project }) {
                           key={wb.active}
                           path={wb.active}
                           value={activeContent}
-                          options={{ fontSize: prefs.fontSize, tabSize: prefs.tabSize, wordWrap: prefs.wordWrap, lineNumbers: prefs.lineNumbers }}
+                          options={{ fontSize: prefs.fontSize, tabSize: prefs.tabSize, wordWrap: prefs.wordWrap, lineNumbers: prefs.lineNumbers, vim: prefs.keymap === "vim" }}
                           onChange={(value) => writeFile(project.id, wb.active!, value)}
                           onCursor={wb.setCursor}
+                          onAskAgent={(selection) => wb.askAgent({ path: wb.active!, ...selection })}
                           onSave={() => {
                             setSavedFlash(true);
                             window.setTimeout(() => setSavedFlash(false), 1400);
@@ -332,9 +335,6 @@ export function Workbench({ project }: { project: Project }) {
 
       {/* Status bar */}
       <footer className="flex h-6 shrink-0 items-center gap-4 border-t border-border bg-surface-2/60 px-3 font-mono text-[10.5px] text-subtle">
-        <span className="flex items-center gap-1">
-          <GitBranchIcon className="size-3" /> main
-        </span>
         <span className="flex items-center gap-1">
           {savedFlash ? (
             <CheckIcon className="size-3 text-success" />

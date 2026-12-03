@@ -4,7 +4,7 @@ import { Container, Eyebrow } from "@/components/ui/section";
 
 const facts = [
   { value: "Web", label: "Available now", note: "Runs in any modern browser, nothing to install" },
-  { value: "3", label: "Desktop apps", note: "macOS, Windows and Linux, on the roadmap" },
+  { value: "3", label: "Desktop apps", note: "macOS, Windows and Linux" },
   { value: "1", label: "Workspace", note: "The same projects and settings on every device" },
 ];
 

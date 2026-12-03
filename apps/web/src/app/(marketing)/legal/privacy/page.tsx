@@ -30,7 +30,8 @@ export default function PrivacyPage() {
             <ul>
               <li><strong>Account details</strong>, your name, email address and sign-in method.</li>
               <li><strong>Project data</strong>, files and settings you store in cloud projects.</li>
-              <li><strong>Usage data</strong>, basic, aggregated product analytics and error reports that help us fix problems.</li>
+              <li><strong>Connected accounts</strong>, if you sign in with Google or GitHub, the identifiers and access tokens they issue. The GitHub token is used only for the imports, pushes and pulls you start.</li>
+              <li><strong>Server logs</strong>, request records and errors that help us keep the service running. We do not use third-party analytics.</li>
             </ul>
           ),
         },
@@ -59,7 +60,7 @@ export default function PrivacyPage() {
         {
           id: "rights",
           title: "Your rights",
-          body: <p>You can access, correct, export or delete your personal data. Rwanda&apos;s data protection law (Law Nº 058/2021) and other laws where you live may give you further rights.</p>,
+          body: <p>You can access, correct, export or delete your personal data. Settings has a one-click export of everything we store for you, and a button to delete your account. Rwanda&apos;s data protection law (Law Nº 058/2021) and other laws where you live may give you further rights.</p>,
         },
         {
           id: "contact",

@@ -1,4 +1,11 @@
+"use client";
+
+import { LoaderIcon } from "lucide-react";
+import { useState } from "react";
+
+import { signInWithProvider, type SocialProvider } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useServerConfig } from "@/stores/config";
 
 function GitHubMark() {
   return (
@@ -19,30 +26,49 @@ function GoogleMark() {
   );
 }
 
-/** OAuth providers arrive with accounts in Phase 3; until then the buttons say so. */
-export function SocialButtons({ className }: { className?: string }) {
-  const providers = [
-    { name: "GitHub", icon: GitHubMark },
-    { name: "Google", icon: GoogleMark },
-  ];
+const providers: { id: SocialProvider; name: string; icon: () => React.JSX.Element }[] = [
+  { id: "github", name: "GitHub", icon: GitHubMark },
+  { id: "google", name: "Google", icon: GoogleMark },
+];
+
+/** Shows only the providers this server has configured; renders nothing when there are none. */
+export function SocialButtons({ className, next = "/dashboard", withDivider = true }: { className?: string; next?: string; withDivider?: boolean }) {
+  const config = useServerConfig();
+  const [pending, setPending] = useState<SocialProvider | null>(null);
+  const [error, setError] = useState("");
+  const enabled = providers.filter((p) => config?.providers[p.id]);
+  if (!enabled.length) return null;
+
+  const start = async (provider: SocialProvider) => {
+    setPending(provider);
+    setError("");
+    try {
+      await signInWithProvider(provider, next);
+    } catch {
+      setPending(null);
+      setError("Couldn't reach the sign-in provider. Please try again.");
+    }
+  };
+
   return (
-    <div className={cn("grid grid-cols-2 gap-2", className)}>
-      {providers.map(({ name, icon: Icon }) => (
-        <button
-          key={name}
-          type="button"
-          disabled
-          title={`${name} sign-in is coming soon`}
-          className="relative flex h-11 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface-2/60 text-[13.5px] text-muted disabled:cursor-not-allowed"
-        >
-          <Icon />
-          {name}
-          <span className="absolute -right-1.5 -top-2 rounded-full border border-border-strong bg-surface-3 px-1.5 text-[9.5px] text-subtle">
-            Soon
-          </span>
-        </button>
-      ))}
-    </div>
+    <>
+      <div className={cn("grid gap-2", enabled.length > 1 ? "grid-cols-2" : "grid-cols-1", className)}>
+        {enabled.map(({ id, name, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            disabled={pending !== null}
+            onClick={() => void start(id)}
+            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface-2/60 text-[13.5px] text-foreground transition-colors hover:bg-surface-3 disabled:opacity-60"
+          >
+            {pending === id ? <LoaderIcon className="size-4 animate-spin" /> : <Icon />}
+            Continue with {name}
+          </button>
+        ))}
+      </div>
+      {error && <p role="alert" className="-mt-3 text-[13px] text-danger">{error}</p>}
+      {withDivider && <OrDivider />}
+    </>
   );
 }
 

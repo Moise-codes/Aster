@@ -4,6 +4,9 @@ import { create } from "zustand";
 
 export type SideView = "explorer" | "search" | "git";
 
+/** Code the person sent to the agent from the editor. */
+export type AgentSelection = { path: string; startLine: number; endLine: number; text: string };
+
 type WorkbenchState = {
   tabs: string[];
   active: string | null;
@@ -14,6 +17,9 @@ type WorkbenchState = {
   paletteOpen: boolean;
   paletteMode: "files" | "commands";
   cursor: { line: number; col: number };
+  agentSelection: AgentSelection | null;
+  /** Bumped to ask the agent input to take focus. */
+  agentFocus: number;
   open: (path: string) => void;
   close: (path: string) => void;
   closeAll: () => void;
@@ -22,6 +28,8 @@ type WorkbenchState = {
   setPalette: (open: boolean, mode?: "files" | "commands") => void;
   setCursor: (cursor: { line: number; col: number }) => void;
   reset: (agentOpen: boolean) => void;
+  askAgent: (selection: AgentSelection) => void;
+  clearAgentSelection: () => void;
 };
 
 export const useWorkbench = create<WorkbenchState>()((set, get) => ({
@@ -34,6 +42,8 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => ({
   paletteOpen: false,
   paletteMode: "commands",
   cursor: { line: 1, col: 1 },
+  agentSelection: null,
+  agentFocus: 0,
   open: (path) => {
     const { tabs } = get();
     set({ tabs: tabs.includes(path) ? tabs : [...tabs, path], active: path });
@@ -55,5 +65,7 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => ({
   setPalette: (open, mode) => set({ paletteOpen: open, ...(mode ? { paletteMode: mode } : {}) }),
   setCursor: (cursor) => set({ cursor }),
   reset: (agentOpen) =>
-    set({ tabs: [], active: null, sideView: "explorer", sidebarOpen: true, panelOpen: true, agentOpen, cursor: { line: 1, col: 1 } }),
+    set({ tabs: [], active: null, sideView: "explorer", sidebarOpen: true, panelOpen: true, agentOpen, cursor: { line: 1, col: 1 }, agentSelection: null }),
+  askAgent: (selection) => set({ agentSelection: selection, agentOpen: true, agentFocus: get().agentFocus + 1 }),
+  clearAgentSelection: () => set({ agentSelection: null }),
 }));

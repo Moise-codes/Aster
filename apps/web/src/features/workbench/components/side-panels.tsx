@@ -9,7 +9,6 @@ import {
   FolderIcon,
   FolderOpenIcon,
   FolderPlusIcon,
-  GitBranchIcon,
   SearchIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -205,21 +204,6 @@ export function SearchPanel({ project }: { project: Project }) {
             ))}
           </div>
         ))}
-      </div>
-    </div>
-  );
-}
-
-export function GitPanel() {
-  return (
-    <div className="flex h-full flex-col">
-      <PanelHeader title="Source control" />
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-surface-2 text-subtle">
-          <GitBranchIcon className="size-5" />
-        </span>
-        <p className="text-[13px] text-foreground">Git arrives with GitHub import</p>
-        <p className="text-[12px] leading-relaxed text-subtle">Commit, branch and push from here once accounts and repositories are connected.</p>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, GlobeIcon, LaptopIcon, MonitorIcon, TerminalSquareIcon } from "lucide-react";
+import { ArrowRightIcon, DownloadIcon, GlobeIcon, LaptopIcon, MonitorIcon, TerminalSquareIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -11,13 +11,26 @@ import { ReleaseNotifyForm } from "@/features/marketing/components/release-notif
 
 export const metadata: Metadata = {
   title: "Download",
-  description: "Start Umuhanga in your browser today. Desktop apps for macOS, Windows and Linux are on the way.",
+  description: "Use Umuhanga in your browser, or download the desktop app for macOS, Windows and Linux.",
 };
 
+/** Installers are attached to each GitHub release; "latest" always points at the newest one. */
+const RELEASES = "https://github.com/Moise-codes/Aster/releases";
+const download = (file: string) => `${RELEASES}/latest/download/${file}`;
+
 const platforms = [
-  { name: "macOS", icon: LaptopIcon, target: "Apple silicon and Intel", file: "Umuhanga-macOS-universal.dmg" },
-  { name: "Windows", icon: MonitorIcon, target: "Windows 10 and later, x64", file: "Umuhanga-Windows-x64-setup.exe" },
-  { name: "Linux", icon: TerminalSquareIcon, target: ".deb, .rpm and AppImage", file: "Umuhanga-Linux-x64.AppImage" },
+  { name: "macOS", icon: LaptopIcon, target: "Apple silicon and Intel", files: [{ label: "Download .dmg", file: "Umuhanga-macOS-universal.dmg" }] },
+  { name: "Windows", icon: MonitorIcon, target: "Windows 10 and later, x64", files: [{ label: "Download installer", file: "Umuhanga-Windows-x64-setup.exe" }] },
+  {
+    name: "Linux",
+    icon: TerminalSquareIcon,
+    target: "x64",
+    files: [
+      { label: "AppImage", file: "Umuhanga-Linux-x64.AppImage" },
+      { label: ".deb", file: "Umuhanga-Linux-x64.deb" },
+      { label: ".rpm", file: "Umuhanga-Linux-x64.rpm" },
+    ],
+  },
 ];
 
 export default function DownloadPage() {
@@ -25,8 +38,8 @@ export default function DownloadPage() {
     <>
       <PageHero
         eyebrow="Download"
-        title="Start in the browser. Desktop next."
-        description="Umuhanga runs in any modern browser today. The desktop apps are being built now, leave your email and we will send one note the day yours is ready."
+        title="In your browser or on your desktop."
+        description="Umuhanga runs in any modern browser. The desktop app opens the same projects, signs in the same way and updates itself."
       />
 
       <Container className="flex max-w-[960px] flex-col gap-6 pb-24">
@@ -54,22 +67,33 @@ export default function DownloadPage() {
                   <p.icon className="size-5 text-muted" />
                   {p.name}
                 </span>
-                <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-subtle">Coming soon</span>
               </div>
               <p className="text-sm text-muted">{p.target}</p>
-              <p className="mt-auto truncate rounded-lg bg-surface-2 px-3 py-2 font-mono text-[11.5px] text-faint">{p.file}</p>
+              <div className="mt-auto flex flex-wrap gap-2">
+                {p.files.map((f) => (
+                  <Button key={f.file} asChild variant={f === p.files[0] ? "primary" : "secondary"} size="sm">
+                    <a href={download(f.file)}>
+                      <DownloadIcon /> {f.label}
+                    </a>
+                  </Button>
+                ))}
+              </div>
             </Reveal>
           ))}
         </div>
 
         <Reveal className="flex flex-col items-center gap-5 rounded-3xl border border-border bg-surface/60 px-6 py-12 text-center">
-          <h2 className="text-title text-3xl text-foreground">Get the desktop app first.</h2>
-          <p className="max-w-md text-muted">Pick your platform and we will email you once, when the first build is ready.</p>
+          <h2 className="text-title text-3xl text-foreground">Hear about new releases.</h2>
+          <p className="max-w-md text-muted">The app updates itself, but if you want a short note when a release lands, leave your email.</p>
           <ReleaseNotifyForm />
         </Reveal>
 
         <p className="text-center text-sm text-subtle">
-          Curious what ships when? See the{" "}
+          Every release and its notes are on{" "}
+          <a href={RELEASES} className="text-foreground underline underline-offset-4 hover:text-accent-text">
+            GitHub
+          </a>
+          . See also the{" "}
           <Link href="/roadmap" className="text-foreground underline underline-offset-4 hover:text-accent-text">
             roadmap
           </Link>{" "}

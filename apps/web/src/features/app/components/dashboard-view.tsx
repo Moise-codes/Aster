@@ -20,6 +20,7 @@ import { LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { menuContent, menuItem } from "@/features/app/components/user-menu";
+import { ImportDialog } from "@/features/app/components/import-dialog";
 import { NewProjectDialog } from "@/features/app/components/new-project-dialog";
 import { templates } from "@/features/projects/templates";
 import { timeAgo } from "@/lib/time";
@@ -95,7 +96,7 @@ function ProjectCard({ project }: { project: Project }) {
           <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-border-strong bg-surface p-6 shadow-elevated">
             <Dialog.Title className="text-lg font-medium text-foreground">Delete {project.name}?</Dialog.Title>
             <Dialog.Description className="mt-2 text-sm text-muted">
-              This removes the project and its {fileCount} files from this browser. It can&apos;t be undone.
+              This permanently deletes the project and its {fileCount} files. Anything pushed to GitHub stays there.
             </Dialog.Description>
             <div className="mt-6 flex justify-end gap-2">
               <Dialog.Close asChild>
@@ -140,7 +141,7 @@ export function DashboardView() {
           <LogoMark className="mt-0.5 size-5 shrink-0" />
           <div className="text-sm leading-relaxed text-muted">
             <p className="font-medium text-foreground">Welcome to Umuhanga{user ? `, ${user.name.split(" ")[0]}` : ""}.</p>
-            Open a sample project to explore the workbench, or create your own. Press <kbd className="font-mono text-foreground">Ctrl/⌘ K</kbd> inside a project for the command palette.
+            Create a project or import one from GitHub to open the workbench. Press <kbd className="font-mono text-foreground">Ctrl/⌘ K</kbd> inside a project for the command palette.
           </div>
           <button onClick={() => setWelcomeDismissed(true)} aria-label="Dismiss" className="ml-auto text-subtle hover:text-foreground">
             <XIcon className="size-4" />
@@ -154,9 +155,11 @@ export function DashboardView() {
           <h1 className="text-title mt-1 text-3xl text-foreground">Projects</h1>
         </div>
         <div className="flex gap-2">
-          <Button variant="secondary" disabled title="GitHub import arrives with accounts">
-            <FolderGit2Icon /> Import from GitHub
-          </Button>
+          <ImportDialog defaultOpen={params.get("import") === "1"}>
+            <Button variant="secondary">
+              <FolderGit2Icon /> Import from GitHub
+            </Button>
+          </ImportDialog>
           <NewProjectDialog>
             <Button>
               <PlusIcon /> New project

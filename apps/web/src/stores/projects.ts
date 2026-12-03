@@ -29,6 +29,8 @@ type ProjectsState = {
   remove: (id: string) => Promise<void>;
   writeFile: (id: string, path: string, content: string) => void;
   deleteFile: (id: string, path: string) => Promise<void>;
+  /** Applies changes that already happened on the server (terminal commands, pulls). Nothing is saved. */
+  applyRemote: (id: string, changes: Record<string, string | null>) => void;
 };
 
 const toProject = (p: { id: string; name: string; template: TemplateId; createdAt: string; updatedAt: string; fileCount: number }): Project => ({
@@ -115,6 +117,19 @@ export const useProjects = create<ProjectsState>()((set, get) => {
         files: Object.fromEntries(Object.entries(p.files ?? {}).filter(([f]) => f !== path && !f.startsWith(path + "/"))),
       }));
       await projectsApi.deleteFile(id, path);
+    },
+
+    applyRemote: (id, changes) => {
+      patch(id, (p) => {
+        const files = { ...(p.files ?? {}) };
+        for (const [path, content] of Object.entries(changes)) {
+          // A save of ours is still pending for this file: keep what the person typed.
+          if (timers.has(`${id}:${path}`)) continue;
+          if (content === null) delete files[path];
+          else files[path] = content;
+        }
+        return { ...p, files, fileCount: Object.keys(files).length, updatedAt: Date.now() };
+      });
     },
   };
 });
