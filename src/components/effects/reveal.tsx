@@ -1,26 +1,36 @@
 "use client";
 
-import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import { useEffect, useRef, type ComponentProps } from "react";
 
-/** Fades and lifts its children into place the first time they scroll into view. */
-export function Reveal({
-  delay = 0,
-  y = 18,
-  className,
-  children,
-  ...props
-}: HTMLMotionProps<"div"> & { delay?: number; y?: number }) {
-  const reduce = useReducedMotion();
+import { cn } from "@/lib/utils";
+
+/**
+ * Fades and lifts its children in the first time they scroll into view.
+ * Pure CSS transitions toggled by an IntersectionObserver: content is fully
+ * visible without JavaScript (the hidden state only applies under `.js`).
+ */
+export function Reveal({ delay = 0, className, style, children, ...props }: ComponentProps<"div"> & { delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add("is-visible");
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -60px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-      {...props}
-    >
+    <div ref={ref} className={cn("reveal", className)} style={{ transitionDelay: delay ? `${delay}s` : undefined, ...style }} {...props}>
       {children}
-    </motion.div>
+    </div>
   );
 }

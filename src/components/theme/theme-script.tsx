@@ -3,6 +3,7 @@
  * Dark is the default; "light" and "system" are opt-in.
  */
 const script = `(() => {
+  document.documentElement.classList.add("js");
   try {
     const saved = localStorage.getItem("umuhanga-theme") || "dark";
     const theme = saved === "system"
