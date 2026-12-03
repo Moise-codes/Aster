@@ -16,16 +16,24 @@ import { parseBody } from "../lib/validate";
 import { rateLimit } from "../middleware/rate-limit";
 import { requireUser } from "../middleware/request";
 import type { AppEnv } from "../types";
+import { userAnthropicKey } from "./account";
 
 const MODEL = "claude-opus-5-5";
 const MAX_TURNS = 12;
 
-const client = env.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) : null;
+const serverClient = env.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) : null;
+
+/** A key the person stored in settings takes precedence over the server's. */
+async function clientFor(userId: string) {
+  const own = await userAnthropicKey(userId);
+  return own ? new Anthropic({ apiKey: own }) : serverClient;
+}
 
 const SYSTEM = `You are the coding agent inside Umuhanga, a code editor. You work on one project whose files you can list and read with tools.
 
 How you work:
 - Read the files that matter before proposing anything. Don't guess at code you haven't read.
+- Messages may include <file> blocks (files the user mentioned) and a <selection> block (code they highlighted). These are current; you don't need to read them again. When there is a selection, focus your change on it.
 - Change code only through propose_edit, giving the complete new contents of each file you change. The user reviews every proposal and decides whether to keep it, so explain briefly what each change does and why.
 - Keep changes focused on what was asked, in the style the project already uses.
 - If the request is unclear or can't be done with these tools, say so plainly instead of guessing.
@@ -73,7 +81,19 @@ const tools: Anthropic.Beta.BetaTool[] = [
   },
 ];
 
-const AgentRequest = z.object({ message: z.string().trim().min(1).max(8000), activeFile: filePath.optional() });
+const AgentRequest = z.object({
+  message: z.string().trim().min(1).max(8000),
+  activeFile: filePath.optional(),
+  /** Files the person pointed at with @; their contents go straight into the message. */
+  mentions: z.array(filePath).max(10).default([]),
+  /** Code sent from the editor with the selection shortcut. */
+  selection: z
+    .object({ path: filePath, startLine: z.number().int().min(1), endLine: z.number().int().min(1), text: z.string().max(40_000) })
+    .optional(),
+});
+
+/** Mentioned files are inlined up to this size, so a request can't balloon. */
+const MAX_MENTION_BYTES = 200_000;
 
 type Proposal = { path: string; before: string | null; after: string; summary: string };
 
@@ -89,8 +109,16 @@ export const agentRoutes = new Hono<AppEnv>()
     return c.json({ messages: rows.map((m) => ({ id: m.id, role: m.role, parts: m.parts, status: m.status })) });
   })
 
+  /** Starts a fresh conversation; the old one is deleted. */
+  .delete("/:id/agent", async (c) => {
+    const project = await ownedProject(c.req.param("id"), c.get("user")!.id);
+    await db.delete(conversations).where(eq(conversations.projectId, project.id));
+    return c.body(null, 204);
+  })
+
   .post("/:id/agent", rateLimit({ name: "agent", windowMs: 60_000, max: 10 }), async (c) => {
-    if (!client) throw new HttpError(503, "agent_unavailable", "The agent isn't configured on this server yet.");
+    const client = await clientFor(c.get("user")!.id);
+    if (!client) throw new HttpError(503, "agent_unavailable", "The agent needs an Anthropic API key. Add yours in Settings, under AI models.");
     const project = await ownedProject(c.req.param("id"), c.get("user")!.id);
     const input = await parseBody(c, AgentRequest);
 
@@ -117,14 +145,31 @@ export const agentRoutes = new Hono<AppEnv>()
         content: (m.parts as { type: string; text?: string }[]).filter((p) => p.type === "text" && p.text).map((p) => p.text).join("\n\n"),
       }))
       .filter((m) => m.content.length > 0);
-    const userText = input.activeFile ? `${input.message}\n\n(The file open in my editor is ${input.activeFile}.)` : input.message;
+    const context: string[] = [];
+    if (input.selection) {
+      const { path, startLine, endLine, text } = input.selection;
+      context.push(`<selection path="${path}" lines="${startLine}-${endLine}">\n${text}\n</selection>`);
+    }
+    if (input.mentions.length) {
+      const current = await projectFiles(project.id);
+      let budget = MAX_MENTION_BYTES;
+      for (const path of input.mentions) {
+        const content = current[path];
+        if (content === undefined || content.length > budget) continue;
+        budget -= content.length;
+        context.push(`<file path="${path}">\n${content}\n</file>`);
+      }
+    }
+    if (input.activeFile) context.push(`(The file open in my editor is ${input.activeFile}.)`);
+    const userText = context.length ? `${input.message}\n\n${context.join("\n\n")}` : input.message;
     transcript.push({ role: "user", content: userText });
 
     return streamSSE(c, async (stream) => {
       const files = await projectFiles(project.id);
       const proposals: Proposal[] = [];
       let answer = "";
-      let status: "complete" | "failed" | "cancelled" = "complete";
+      // Widened on purpose: onAbort changes it from a callback, which TypeScript can't see.
+      let status = "complete" as "complete" | "failed" | "cancelled";
       const send = (event: string, data: unknown) => stream.writeSSE({ event, data: JSON.stringify(data) });
 
       const run = async (name: string, raw: unknown): Promise<{ content: string; is_error?: boolean }> => {
@@ -193,7 +238,14 @@ export const agentRoutes = new Hono<AppEnv>()
           projectId: project.id,
           error: error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : String(error),
         });
-        await send("error", { message: "The agent ran into a problem. Please try again." });
+        const httpStatus = error instanceof Anthropic.APIError ? error.status : undefined;
+        const message =
+          httpStatus === 401 || httpStatus === 403
+            ? "The Anthropic API key was rejected. Check the key in Settings, under AI models."
+            : httpStatus === 429 || httpStatus === 529
+              ? "The model is busy right now. Please try again in a minute."
+              : "The agent ran into a problem. Please try again.";
+        await send("error", { message });
       } finally {
         const parts = [{ type: "text", text: answer }, ...proposals.map((p) => ({ type: "proposal", ...p }))];
         await db.update(messages).set({ parts, status }).where(eq(messages.id, assistantRow.id));

@@ -1,5 +1,5 @@
 /**
- * Contracts shared by the web app, the API and (later) the desktop app.
+ * Contracts shared by the web app and the API.
  * Every request body is validated with these schemas on the server, and the
  * same schemas drive client-side validation, so the two can never drift.
  */
@@ -68,3 +68,34 @@ export type ProjectDetail = ProjectSummary & { files: Record<string, string> };
 
 /** Every error response has this body. */
 export type ApiError = { error: { code: string; message: string; issues?: { path: string; message: string }[] } };
+
+/* ---------- GitHub ---------- */
+
+export type GitHubStatus = { available: boolean; connected: boolean; login: string | null; canWrite: boolean };
+
+export type GitHubRepo = { fullName: string; private: boolean; defaultBranch: string; updatedAt: string; description: string | null };
+
+export type FileChangeStatus = "added" | "modified" | "deleted";
+
+export type SourceControlState =
+  | { linked: true; repo: string; branch: string; commit: string; changes: { path: string; status: FileChangeStatus }[] }
+  | { linked: false; repo: null; branch: null; commit: null; changes: { path: string; status: FileChangeStatus }[] };
+
+export type PullResult = { upToDate: boolean; updated: string[]; deleted: string[]; conflicts: string[] };
+
+/* ---------- Server features ---------- */
+
+/** What this server has switched on; the web app hides what isn't available. */
+export type ServerConfig = {
+  providers: { google: boolean; github: boolean };
+  email: boolean;
+  agent: boolean;
+  runtime: boolean;
+};
+
+export const anthropicKeyInput = z.object({
+  key: z
+    .string()
+    .trim()
+    .regex(/^sk-ant-[A-Za-z0-9_-]{20,}$/, "That doesn't look like an Anthropic API key."),
+});

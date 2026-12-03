@@ -20,6 +20,12 @@ export const projects = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     template: templateEnum("template").notNull().default("blank"),
+    /** Linked GitHub repository as "owner/name", with the branch and commit it was last synced with. */
+    githubRepo: text("github_repo"),
+    githubBranch: text("github_branch"),
+    githubCommit: text("github_commit"),
+    /** Git blob ids of every file at the last sync, keyed by path; the base for "changes" in source control. */
+    githubSnapshot: jsonb("github_snapshot").$type<Record<string, string>>(),
     createdAt,
     updatedAt,
   },
@@ -97,6 +103,16 @@ export const releaseSignups = pgTable(
   },
   (t) => [uniqueIndex("release_signups_email_platform_key").on(t.email, t.platform)],
 );
+
+/** Secrets people store in settings, encrypted with AES-256-GCM before they reach the database. */
+export const userSecrets = pgTable("user_secrets", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  anthropicKey: text("anthropic_key"),
+  createdAt,
+  updatedAt,
+});
 
 export const projectsRelations = relations(projects, ({ many, one }) => ({
   owner: one(user, { fields: [projects.ownerId], references: [user.id] }),

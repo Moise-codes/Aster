@@ -10,6 +10,7 @@ import { ownedProject, projectFiles } from "../lib/projects";
 import { templateFiles } from "../lib/templates";
 import { parseBody } from "../lib/validate";
 import { requireUser } from "../middleware/request";
+import { destroyWorkspace, writeThrough } from "../runtime/workspace";
 import type { AppEnv } from "../types";
 
 const isUniqueViolation = (e: unknown) => (e as { code?: string })?.code === "23505";
@@ -74,6 +75,7 @@ export const projectRoutes = new Hono<AppEnv>()
   .delete("/:id", async (c) => {
     const project = await ownedProject(c.req.param("id"), c.get("user")!.id);
     await db.delete(projects).where(eq(projects.id, project.id));
+    await destroyWorkspace(project.id);
     return c.body(null, 204);
   })
 
@@ -87,6 +89,7 @@ export const projectRoutes = new Hono<AppEnv>()
       .values({ projectId: project.id, path: input.path, content: input.content, size })
       .onConflictDoUpdate({ target: [files.projectId, files.path], set: { content: input.content, size, updatedAt: new Date() } });
     await db.update(projects).set({ updatedAt: new Date() }).where(eq(projects.id, project.id));
+    await writeThrough(project.id, input.path, input.content);
     return c.json({ ok: true });
   })
 
@@ -102,5 +105,6 @@ export const projectRoutes = new Hono<AppEnv>()
       .returning({ id: files.id });
     if (!removed.length) throw notFound("File");
     await db.update(projects).set({ updatedAt: new Date() }).where(eq(projects.id, project.id));
+    await writeThrough(project.id, path, null);
     return c.body(null, 204);
   });

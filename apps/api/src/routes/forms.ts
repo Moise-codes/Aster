@@ -5,6 +5,7 @@ import { contactInput, releaseSignupInput } from "@umuhanga/shared";
 
 import { db } from "../db";
 import { log } from "../lib/logger";
+import { emails } from "../lib/mail";
 import { parseBody } from "../lib/validate";
 import { rateLimit } from "../middleware/rate-limit";
 import type { AppEnv } from "../types";
@@ -16,6 +17,8 @@ export const formRoutes = new Hono<AppEnv>()
     const input = await parseBody(c, contactInput);
     await db.insert(contactMessages).values(input);
     log.info("contact message received", { topic: input.topic });
+    // The message is already stored, so a mail failure must not fail the visitor's request.
+    emails.contactNotice(input).catch(() => undefined);
     return c.json({ ok: true }, 201);
   })
 
